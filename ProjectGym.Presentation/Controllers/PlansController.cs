@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ProjectGym.BusinessLogic.Servies;
+using ProjectGym.BusinessLogic.Servies.Plan;
 using ProjectGym.BusinessLogic.ViewModel.Plans;
 
 namespace ProjectGym.Presentation.Controllers;

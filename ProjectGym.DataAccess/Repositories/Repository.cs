@@ -72,4 +72,23 @@ public class Repository<TEntity>(GymDbContext dbContext) : IRepository<TEntity> 
         return await query
           .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<TEntity>> GetAllIncludingAsync(CancellationToken cancellationToken = default, Expression<Func<TEntity, object>>[]? includes = null, Expression<Func<TEntity, bool>>? predicate = null)
+    {
+        var query = ApplyIncludes(_dbSet.AsQueryable(), includes ?? []);
+        if (predicate is not null)
+            query = query.Where(predicate);
+        return await query.ToListAsync(cancellationToken);
+    }
+
+
+    public async Task<int> CountAsync(
+        Expression<Func<TEntity, bool>>? predicate = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = ApplyIncludes(_dbSet.AsQueryable());
+        if (predicate is not null)
+            query = query.Where(predicate);
+        return await query.CountAsync(cancellationToken);
+    }
 }

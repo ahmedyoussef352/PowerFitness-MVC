@@ -9,6 +9,8 @@ public interface IUnitOfWork : IAsyncDisposable
     IPlanRepository Plans { get; }
     IRepository<HealthRecord> HealthRecords { get; }
     IRepository<Category> Categories { get; }
+    ISessionRepository Sessions { get; }
+    IMemberShipRepository MemberShips { get; }
     Task<int> CommitAsync(CancellationToken cancellationToken);
 
     Task BeginTransactionAsync(CancellationToken cancellationToken);

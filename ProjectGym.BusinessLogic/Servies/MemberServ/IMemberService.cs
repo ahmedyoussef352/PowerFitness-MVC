@@ -2,7 +2,7 @@
 using ProjectGym.BusinessLogic.ViewModel.HeathRecord;
 using ProjectGym.BusinessLogic.ViewModel.Members;
 
-namespace ProjectGym.BusinessLogic.Servies;
+namespace ProjectGym.BusinessLogic.Servies.Member;
 
 public interface IMemberService
 {

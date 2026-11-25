@@ -2,42 +2,50 @@
 
 using AutoMapper;
 using Gymy.BusinessLogic.Common;
+using Microsoft.Extensions.Logging;
 using ProjectGym.BusinessLogic.Comman;
-using ProjectGym.BusinessLogic.Servies;
+using ProjectGym.BusinessLogic.Servies.Member;
 using ProjectGym.BusinessLogic.ViewModel.HeathRecord;
 using ProjectGym.BusinessLogic.ViewModel.Members;
+using ProjectGym.BusinessLogic.ViewModel.Session;
 using ProjectGym.DataAccess.Entities;
 using ProjectGym.DataAccess.Entities.ValueObjects;
-using ProjectGym.DataAccess.Enums;
 using ProjectGym.DataAccess.Repositories;
 
 public class MemberService(IUnitOfWork unitOfWork,
     IMapper mapper,
-    IDateTimeProvider clock) : IMemberService
+    IDateTimeProvider clock,
+    ILogger<MemberService> logger) : IMemberService
 {
     public async Task<Result> CreateAsync(CreateMemberViewModel model, CancellationToken cancellationToken = default)
     {
         var email = model.Email.Trim().ToLower();
-        var name = model.Name.Trim().ToLower();
+        var name = model.Name.Trim();
         var phone = model.Phone.Trim();
+
+        logger.LogInformation("Attempting to create Member with email {Email}", email);
 
         if (await unitOfWork.Members.IsEmailTakenAsync(email: email, cancellationToken: cancellationToken))
         {
-            return Result.Failure("A member with this email already exists.", nameof(model.Email));
+            logger.LogWarning("Create Member failed: email {Email} is already taken", email);
+            return Result.Failure("A Member with this email already exists.", nameof(model.Email));
         }
 
         if (await unitOfWork.Members.IsPhoneTakenAsync(phone: phone, cancellationToken: cancellationToken))
         {
-            return Result.Failure("A member with this phone number already exists.", nameof(model.Phone));
+            logger.LogWarning("Create Member failed: phone {Phone} is already taken", phone);
+            return Result.Failure("A Member with this phone number already exists.", nameof(model.Phone));
         }
 
         if (model.Gender is null)
         {
+            logger.LogWarning("Create Member failed: invalid gender selection for {Email}", email);
             return Result.Failure("Invalid gender selection.", nameof(model.Gender));
         }
 
         if (model.HealthRecord.BloodType is null)
         {
+            logger.LogWarning("Create Member failed: invalid blood type selection for {Email}", email);
             return Result.Failure("Invalid blood type selection.");
         }
 
@@ -47,11 +55,13 @@ public class MemberService(IUnitOfWork unitOfWork,
         await unitOfWork.CommitAsync(cancellationToken);
 
         return Result.Success();
+
     }
     public async Task<Result<IReadOnlyList<MemberIndexViewModel>>> GetAllAsync(CancellationToken cancellationToken)
     {
         var members = await unitOfWork.Members.GetAllAsync(cancellationToken);
 
+        logger.LogDebug("Load {Count} members", members.Count);
 
         return Result<IReadOnlyList<MemberIndexViewModel>>.Success(
             mapper.Map<IReadOnlyList<MemberIndexViewModel>>(members));
@@ -67,6 +77,7 @@ public class MemberService(IUnitOfWork unitOfWork,
 
         if (member is null)
         {
+            logger.LogWarning("Member with ID {MemberId} was not found", id);
             return Result<MemberDetailsViewModel>.Failure("Member not Found", nameof(id));
         }
         var activeMemberShip =
@@ -81,24 +92,17 @@ public class MemberService(IUnitOfWork unitOfWork,
         var member = await unitOfWork.Members.GetHealthRecordsyncById(id, cancellationToken);
         if (member == null || member.HealthRecord == null)
         {
+            logger.LogWarning("Health record not found for Member ID {MemberId}", id);
             return Result<HealthRecordViewModel>.Failure("Dosenot exist");
         }
-        var healthRecord = member.HealthRecord;
+        var viewModel = mapper.Map<HealthRecordViewModel>(member.HealthRecord);
+        var formattedBloodType = BloodTypeExtensions.ToDisplayBloodType(member.HealthRecord.BloodType);
 
-        return Result<HealthRecordViewModel>.Success(mapper.Map<HealthRecordViewModel>(member.HealthRecord));
+        logger.LogInformation("Health record loaded for Member ID {MemberId} with blood type {BloodType}",
+            id, formattedBloodType);
+
+        return Result<HealthRecordViewModel>.Success(viewModel);
     }
-    private static string ToDisplayBloodType(BloodType bloodType) => bloodType switch
-    {
-        BloodType.APositive => "A+",
-        BloodType.ANegative => "A-",
-        BloodType.BPositive => "B+",
-        BloodType.BNegative => "B-",
-        BloodType.ABPositive => "AB+",
-        BloodType.ABNegative => "AB-",
-        BloodType.OPositive => "O+",
-        BloodType.ONegative => "O-",
-        _ => bloodType.ToString()
-    };
 
     // Get Data To Edit
     public async Task<Result<EditMemberViewModel>> GetForUpdateAsync(int id, CancellationToken cancellationToken)
@@ -107,6 +111,7 @@ public class MemberService(IUnitOfWork unitOfWork,
 
         if (member is null)
         {
+            logger.LogWarning("GetForUpdate failed: Member with ID {MemberId} not found", id);
             return Result<EditMemberViewModel>.Failure("Member is not Found", nameof(id));
         }
 
@@ -118,20 +123,28 @@ public class MemberService(IUnitOfWork unitOfWork,
         var member = await unitOfWork.Members.GetByIdAsync(id, cancellationToken);
         if (member is null)
         {
+            logger.LogWarning("Update failed: Member with ID {MemberId} not found", id);
             return Result.Failure("Member not found.");
         }
         if (member.Name != model.Name)
+        {
+            logger.LogWarning("Update failed for Member ID {MemberId}: attempt to change name from {OldName} to {NewName}",
+                id, member.Name, model.Name);
             return Result.Failure("Name cannot be changed", nameof(model.Name));
+
+        }
 
         var email = model.Email.Trim().ToLowerInvariant();
         var phone = model.Phone;
         if (await unitOfWork.Members.IsEmailTakenAsync(email, excludeId: id))
         {
-            return Result.Failure("A member with this email already exists.", nameof(model.Email));
+            logger.LogWarning("Update failed for Member ID {MemberId}: email {Email} is already taken", id, email);
+            return Result.Failure("A Member with this email already exists.", nameof(model.Email));
         }
         if (await unitOfWork.Members.IsPhoneTakenAsync(phone, excludeId: id))
         {
-            return Result.Failure("A member with this phone number already exists.", nameof(model.Phone));
+            logger.LogWarning("Update failed for Member ID {MemberId}: phone {Phone} is already taken", id, phone);
+            return Result.Failure("A Member with this phone number already exists.", nameof(model.Phone));
         }
         member.Email = email;
         member.Phone = phone;
@@ -153,6 +166,7 @@ public class MemberService(IUnitOfWork unitOfWork,
 
         if (detailsResult.IsFailure)
         {
+            logger.LogWarning("GetForDelete failed for Member ID {MemberId}: {Error}", id, detailsResult.Error);
             return Result<MemberDeleteViewModel>.Failure(detailsResult.Error!, detailsResult.Errorkey);
         }
         var details = detailsResult.Value!;
@@ -171,23 +185,28 @@ public class MemberService(IUnitOfWork unitOfWork,
 
 
         if (member is null)
-        { return Result.Failure("Member not found", nameof(id)); }
-
-        if (await unitOfWork.Members.
-        HasUpCommingBookingAsync(id, clock.UtcNow, cancellationToken: cancellationToken)
-        )
         {
+            logger.LogWarning("Delete failed: Member with ID {MemberId} not found", id);
+            return Result.Failure("Member not found", nameof(id));
+        }
+
+        if (await unitOfWork.Members.HasUpCommingBookingAsync(id, clock.UtcNow, cancellationToken: cancellationToken))
+        {
+            logger.LogWarning("Delete blocked for Member ID {MemberId}: Member has upcoming bookings", id);
             return Result.Failure("Member Has a Session");
         }
 
-
         await unitOfWork.Members.SoftDeleteAsync(member, cancellationToken);
+
         if (member.HealthRecord is not null)
         {
             await unitOfWork.HealthRecords.SoftDeleteAsync(member.HealthRecord, cancellationToken);
+            logger.LogDebug("Soft-deleted health record for Member ID {MemberId}", id);
         }
 
         await unitOfWork.CommitAsync(cancellationToken);
+
+        logger.LogInformation("Member with ID {MemberId} soft-deleted successfully", id);
         return Result.Success();
 
     }

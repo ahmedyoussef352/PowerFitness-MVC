@@ -14,7 +14,14 @@ public class SessionIndexViewModel
     public int BookedCount { get; set; }
     public SessionStatus? Status { get; set; }
 
-    public TimeSpan Duration => EndTime - StartTime;
+    public string Duration
+    {
+        get
+        {
+            var span = EndTime - StartTime;
+            return $"{(int)span.TotalHours} Hours {span.Minutes} Minutes";
+        }
+    }
     public string HeaderClass => Status switch
     {
         SessionStatus.Upcoming => "bg-primary",

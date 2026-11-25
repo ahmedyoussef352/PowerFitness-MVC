@@ -23,6 +23,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMemberRepository, MemberRepository>();
         services.AddScoped<ITrainerRepo, TrainerRepo>();
         services.AddScoped<ISessionQueryService, SessionQueryService>();
+        services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<IMemberShipRepository, MemberShipRepository>();
 
 
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

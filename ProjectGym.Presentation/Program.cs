@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectGym.BusinessLogic;
+using ProjectGym.BusinessLogic.Comman;
 using ProjectGym.DataAccess;
 using ProjectGym.DataAccess.Data.Contexts;
-using ProjectGym.DataAccess.Data.Seeder;
+
+SerilogExtensions.AddBootstrapSerilog();
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddSerilogLogging();
 // Add services to the container.
 
 // Add DbContext
@@ -32,6 +35,7 @@ else
 }
 app.UseRouting();
 
+app.UseSerilogMiddleware();
 //app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -46,9 +50,9 @@ if (app.Environment.IsDevelopment())
 
     var dbContext = scope.ServiceProvider.GetRequiredService<GymDbContext>();
 
-    await dbContext.Database.MigrateAsync();
+    // await dbContext.Database.MigrateAsync();
 
-    await DatabaseSeeder.SeedAllAsync(dbContext);
+    //await DatabaseSeeder.SeedAllAsync(dbContext);
 }
 
 app.Run();

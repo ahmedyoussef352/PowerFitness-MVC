@@ -2,6 +2,11 @@
 using ProjectGym.BusinessLogic.Comman;
 using ProjectGym.BusinessLogic.Mapping;
 using ProjectGym.BusinessLogic.Servies;
+using ProjectGym.BusinessLogic.Servies.Dashboard;
+using ProjectGym.BusinessLogic.Servies.Member;
+using ProjectGym.BusinessLogic.Servies.MemberShipServ;
+using ProjectGym.BusinessLogic.Servies.Plan;
+using ProjectGym.BusinessLogic.Servies.TrainerServ;
 
 namespace ProjectGym.BusinessLogic;
 
@@ -14,6 +19,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITrainerService, TrainerService>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IMemberShipService, MemberShipService>();
+
         services.AddAutoMapper(conf => { },
             typeof(MemberProfile).Assembly);
         return services;

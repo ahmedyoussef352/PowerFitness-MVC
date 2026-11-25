@@ -38,5 +38,4 @@ public class EditTrainerViewModel
     [EnumDataType(typeof(Speciality), ErrorMessage = "Invalid Specialty")]
     public Speciality? Specialties { get; set; }
 
-    // بيانات الصحة (Health Data) لو مرتبطة مع الـ Edit أيضاً
 }

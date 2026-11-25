@@ -9,6 +9,13 @@ public interface IRepository<TEntity> where TEntity
     Task<IReadOnlyList<TEntity>> GetAllAsync(CancellationToken cancellationToken = default,
         params Expression<Func<TEntity, object>>[]? includes);
 
+    Task<IReadOnlyList<TEntity>> GetAllIncludingAsync
+        (
+        CancellationToken cancellationToken = default,
+        Expression<Func<TEntity, object>>[]? includes = null,
+        Expression<Func<TEntity, bool>>? predicate = null
+        );
+
     Task<TEntity?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
     Task<TEntity?> GetDetailsByIdAsync(int id, bool trackChanges = true,
@@ -24,6 +31,8 @@ public interface IRepository<TEntity> where TEntity
     Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
     void Update(TEntity entity, CancellationToken cancellationToken = default);
     Task SoftDeleteAsync(TEntity entity, CancellationToken cancellationToken = default);
-
+    Task<int> CountAsync(
+        Expression<Func<TEntity, bool>>? predicate = null,
+        CancellationToken cancellationToken = default);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

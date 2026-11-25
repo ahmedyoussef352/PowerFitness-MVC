@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
+using ProjectGym.BusinessLogic.Servies.Dashboard;
 
 namespace ProjectGym.Presentation.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController(IDashboardService dashboardService) : Controller
     {
-        public IActionResult Index()
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
+            var result = await dashboardService.GetHomePageStatistics(cancellationToken: cancellationToken);
             ViewData["Title"] = "Home";
-            return View();
+            return View(result.Value);
         }
 
         public IActionResult Privacy()

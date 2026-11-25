@@ -14,15 +14,16 @@ namespace ProjectGym.DataAccess.Repositories
         private IPlanRepository? _plans;
         private IRepository<HealthRecord>? _healthRecords;
         private IRepository<Category>? _categories;
-
+        private ISessionRepository? _sessions;
+        private IMemberShipRepository? _memberShips;
 
         public IMemberRepository Members => _members ??= new MemberRepository(_dbContext);
         public ITrainerRepo Trainers => _trainers ??= new TrainerRepo(_dbContext);
         public IPlanRepository Plans => _plans ??= new PlanRepository(_dbContext);
         public IRepository<HealthRecord> HealthRecords => _healthRecords ??= new Repository<HealthRecord>(_dbContext);
         public IRepository<Category> Categories => _categories ??= new Repository<Category>(_dbContext);
-
-
+        public ISessionRepository Sessions => _sessions ??= new SessionRepository(_dbContext);
+        public IMemberShipRepository MemberShips => _memberShips ??= new MemberShipRepository(_dbContext);
 
         public async Task<int> CommitAsync(CancellationToken cancellationToken = default)
         => await _dbContext.SaveChangesAsync(cancellationToken);

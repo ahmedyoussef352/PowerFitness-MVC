@@ -1,6 +1,6 @@
 ﻿using Gymy.BusinessLogic.Common;
 using Microsoft.AspNetCore.Mvc;
-using ProjectGym.BusinessLogic.Servies;
+using ProjectGym.BusinessLogic.Servies.Member;
 using ProjectGym.BusinessLogic.ViewModel.Members;
 
 namespace ProjectGym.Presentation.Controllers

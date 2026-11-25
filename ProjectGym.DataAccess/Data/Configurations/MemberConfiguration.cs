@@ -8,9 +8,5 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
 {
     public void Configure(EntityTypeBuilder<Member> builder)
     {
-        builder.Property(m => m.ImageUrl)
-            .HasMaxLength(700);
-
-
     }
 }

@@ -37,5 +37,5 @@ public class EditMemberViewModel
     [RegularExpression(@"^[a-zA-Z0-9\s]+$", ErrorMessage = "Street can only contain letters, numbers, and spaces")]
     public string Street { get; set; } = default!;
 
-    // بيانات الصحة (Health Data) لو مرتبطة مع الـ Edit أيضاً
+
 }

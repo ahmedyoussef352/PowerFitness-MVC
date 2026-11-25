@@ -1,6 +1,6 @@
 ﻿using Gymy.BusinessLogic.Common;
 using ProjectGym.BusinessLogic.ViewModel.Plans;
-namespace ProjectGym.BusinessLogic.Servies;
+namespace ProjectGym.BusinessLogic.Servies.Plan;
 
 public interface IPlanService
 {

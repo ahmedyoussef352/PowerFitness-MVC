@@ -23,5 +23,26 @@ namespace ProjectGym.DataAccess.QueryService
                     BookedCount = s.Bookings.Count(b => !b.IsDeleted),
                 }).ToListAsync();
         }
+
+        public async Task<SessionDetailsViewModelQueryService?> GetDetailsItemAsync(int id,
+            CancellationToken cancellationToken)
+        {
+            return await dbContext.Sessions
+
+                .Select(s => new SessionDetailsViewModelQueryService
+                {
+                    Id = s.Id,
+                    Speciality = s.Category.Name,
+                    CategoryName = s.Category.Name,
+                    Description = s.Description,
+                    TrainerName = s.Trainer.Name,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    Capacity = s.Capacity,
+                    BookedCount = s.Bookings.Count(b => !b.IsDeleted),
+                })
+                .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+        }
+
     }
 }

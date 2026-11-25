@@ -89,6 +89,9 @@ namespace ProjectGym.DataAccess.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("Speciality")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly?>("UpdatedAt")
                         .HasColumnType("date");
 

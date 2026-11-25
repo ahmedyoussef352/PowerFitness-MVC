@@ -6,10 +6,6 @@
         <div class="col-md-6">
             <div class="card confirm-card p-4 text-center bg-white shadow-sm rounded-4">
 
-                <div class="mb-3">
-                    <img src="@(string.IsNullOrWhiteSpace(Model.PhotoUrl) ? Url.Content("~/images/card-header.jpg") : Model.PhotoUrl)" alt="@Model.Name" class="rounded-circle gym-avatar" />
-                </div>
-
                 <h4 class="fw-bold text-primary-color mb-1">Delete @Model.Name?</h4>
                 <p class="text-muted small mb-4">Review member details before confirming.</p>
 

@@ -21,6 +21,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Phone)
                 .HasMaxLength(15);
 
+        builder.Property(u => u.ImageUrl)
+            .HasColumnName("ImageUrl")
+            .HasMaxLength(700);
+
         builder.OwnsOne(u => u.Address, address =>
         {
             address.Property(a => a.Street)

@@ -3,7 +3,7 @@
 }
 @model IEnumerable<TrainerIndexViewModel>
 <div class="container">
-   
+    <partial name="_TempDataAlerts" />
     <header class="d-flex justify-content-between mt-5 mb-4 align-items-center">
         <div>
             <h2 class="text-primary-color mb-0">Our Trainers</h2>
@@ -83,3 +83,6 @@
         </div>
     }
 </div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

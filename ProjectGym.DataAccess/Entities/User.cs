@@ -10,6 +10,7 @@ public abstract class User : BaseEntity
     public DateOnly DateOfBirth { get; set; }
 
     public string Phone { get; set; } = null!;
+    public string? ImageUrl { get; set; }
     public Gender Gender { get; set; }
     public Address Address { get; set; } = null!;
 }

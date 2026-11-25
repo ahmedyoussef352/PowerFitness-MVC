@@ -1,6 +1,6 @@
 ﻿using Gymy.BusinessLogic.Common;
 using Microsoft.AspNetCore.Mvc;
-using ProjectGym.BusinessLogic.Servies;
+using ProjectGym.BusinessLogic.Servies.TrainerServ;
 using ProjectGym.BusinessLogic.ViewModel.Members;
 using ProjectGym.BusinessLogic.ViewModel.Trainers;
 
@@ -108,7 +108,7 @@ public class TrainersController(ITrainerService trainers) : Controller
     [HttpGet]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        var result = await trainers.GetDetailsByIdAsync(id, cancellationToken);
+        var result = await trainers.GetForDeleteAsync(id, cancellationToken);
 
         if (!result.IsSuccess || result.Value == null)
         {
@@ -130,7 +130,7 @@ public class TrainersController(ITrainerService trainers) : Controller
         if (!result.IsSuccess)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Cannot delete trainer.");
-            TempData["Error"] = "Cannot Delete Trainer.";
+            TempData["Error"] = "Can not Delete Trainer Because he has a Session.";
             return RedirectToAction(nameof(Index));
         }
 
