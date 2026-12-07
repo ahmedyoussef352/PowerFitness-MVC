@@ -8,7 +8,11 @@
         <div class="container">
             <partial name="_TempDataAlerts" />
             <header class="d-flex justify-content-end mt-5 mb-4 align-items-center">
-                <a asp-controller="Members" asp-action="Create" class="btn btn-fill fw-medium rounded-pill px-4 py-3">+ Add Member</a>
+                <div class="d-flex flex-wrap gap-2">
+    <a asp-controller="Members" asp-action="Import" class="btn btn-success fw-medium rounded-pill px-4 py-3">Import Excel</a>
+    <a asp-controller="Members" asp-action="Create" class="btn btn-fill fw-medium rounded-pill px-4 py-3">+ Add Member</a>
+</div>
+                
             </header>
 
             @if (Model.Any())
@@ -31,7 +35,11 @@
                                 <tr>
                                     <td>
                                         <span class="avatar">
-                                            <img src="@(string.IsNullOrWhiteSpace(member.PhotoUrl) ? Url.Content("~/images/logo.jpg") : member.PhotoUrl)" alt="Default Avatar" class="rounded-circle member-photo" />
+                                            <img src="@(string.IsNullOrWhiteSpace(member.PhotoUrl) ?
+Url.Content("~/images/logo.jpg") 
+: Url.Action("Photo", "Members", new { storageKey = member.PhotoUrl }))"
+     alt="Member Avatar"
+     class="rounded-circle member-photo" />
                                         </span>
                                     </td>
                                     <td><span>@member.Name</span></td>

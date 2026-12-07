@@ -1,0 +1,78 @@
+@model ProjectGym.BusinessLogic.ViewModel.Login.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+
+<section class="login-page" aria-labelledby="login-title">
+    <div class="login-panel">
+        <div class="login-brand">
+            <img src="~/images/logo.jpg" alt="Power Fitness logo" />
+            <span>POWER FITNESS</span>
+        </div>
+
+        <div class="login-message">
+            <span class="login-eyebrow">YOUR STRONGER SELF STARTS HERE</span>
+            <h1>Show up.<br />Get stronger.</h1>
+            <p>Keep your training on track. Sign in to manage your membership and get back to work.</p>
+        </div>
+
+        <div class="login-panel-footer">
+            <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+            <span>Progress is built one session at a time.</span>
+        </div>
+    </div>
+
+    <div class="login-form-panel">
+        <div class="login-form-content">
+            <header class="login-heading">
+                <span class="login-eyebrow">MEMBER ACCESS</span>
+                <h2 id="login-title">Welcome back</h2>
+                <p>Enter your details to continue.</p>
+            </header>
+
+            <form asp-controller="Account" asp-action="Login" method="post" class="login-form">
+                @Html.AntiForgeryToken()
+                <input asp-for="ReturnUrl" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly" class="login-validation-summary" role="alert"></div>
+
+                <div class="login-field">
+                    <label asp-for="Email" class="form-label"></label>
+                    <div class="login-input-wrap">
+                        <i class="bi bi-envelope" aria-hidden="true"></i>
+                        <input asp-for="Email" class="form-control" autocomplete="username" placeholder="you@example.com" autofocus />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="login-field">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="login-input-wrap">
+                        <i class="bi bi-lock" aria-hidden="true"></i>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Enter your password" />
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <label class="login-remember" for="RememberMe">
+                    <input asp-for="RememberMe" />
+                    <span>Remember me</span>
+                </label>
+
+                <button type="submit" class="login-submit">
+                    <span>Sign in</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <p class="login-help">Need help accessing your account? Contact the gym staff.</p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

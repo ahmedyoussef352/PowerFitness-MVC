@@ -85,7 +85,7 @@ namespace ProjectGym.BusinessLogic.Mapping
         private string ResolveMembershipStartDate(MemberShip? memberShip)
         => memberShip?.StartDate.ToShortDateString() ?? "-";
         private string ResolveMembershipEndDate(MemberShip? memberShip)
-       => memberShip?.StartDate.ToShortDateString() ?? "-";
+       => memberShip?.EndDate.ToShortDateString() ?? "-";
 
         private string ResolvePlanName(MemberShip? memberShip)
         => memberShip?.Plan.Name ?? "No Active Plan";

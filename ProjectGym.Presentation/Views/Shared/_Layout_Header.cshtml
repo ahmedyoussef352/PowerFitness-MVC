@@ -1,4 +1,5 @@
-﻿@{
+﻿@using ProjectGym.DataAccess.Data.Seeder
+@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     string Active(string name) =>
     string.Equals(controller, name, StringComparison.OrdinalIgnoreCase)
@@ -23,101 +24,78 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-<ul class="navbar-nav m-auto mb-2 mb-lg-0 mt-3 mt-lg-0 align-items-center">
-    
-    <li class="nav-item">
-        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Home") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-           aria-current="@(Active("Home") == "active" ? "page" : null)"
-           asp-action="Index" asp-controller="Home">Home</a>
-    </li>
+                <ul class="navbar-nav m-auto mb-2 mb-lg-0 mt-3 mt-lg-0 align-items-center">
 
-    <li class="nav-item">
-        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Members") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-           aria-current="@(Active("Members") == "active" ? "page" : null)"
-           asp-action="Index" asp-controller="Members">Members</a>
-    </li>
-    
-    <li class="nav-item">
-        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Trainer") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-           aria-current="@(Active("Trainer") == "active" ? "page" : null)"
-           asp-action="Index" asp-controller="Trainers">Trainers</a>
-    </li>
-    
-    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Sessions") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                           aria-current="@(Active("Sessions") == "active" ? "page" : null)"
-           asp-action="Index" asp-controller="Sessions">Sessions</a>
-    </li>
-    
-    <li class="nav-item">
-        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Plans") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-           aria-current="@(Active("Plans") == "active" ? "page" : null)"
-           asp-action="Index" asp-controller="Plans">Plans</a>
-    </li>
-    
-    <li class="nav-item">
-        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Memberships") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-           aria-current="@(Active("Memberships") == "active" ? "page" : null)"
-           asp-action="Index" asp-controller="Memberships">Memberships</a>
-    </li>
-    
-    <li class="nav-item">
-        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Booking") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-           aria-current="@(Active("Booking") == "active" ? "page" : null)"
-           asp-action="Index" asp-controller="Booking">Sessions Schedule</a>
-    </li>
-    
-    <li class="nav-item">
-        <form asp-action="Logout" asp-controller="Account" method="post">
-            <button type="submit" class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
-                Logout
-            </button>
-        </form>
-    </li>
-</ul>
-                @* <ul class="navbar-nav m-auto mb-2 mb-lg-0 mt-3 mt-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 @Active("Home")"
+                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Home") == "active" ? "bg-primary text-white" : "text-black-alternative")"
                            aria-current="@(Active("Home") == "active" ? "page" : null)"
                            asp-action="Index" asp-controller="Home">Home</a>
                     </li>
+                    @if (User.IsInRole("SuperAdmin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Members") == "active" ? "bg-primary text-white" : "text-black-alternative")"
+                               aria-current="@(Active("Members") == "active" ? "page" : null)"
+                               asp-action="Index" asp-controller="Members">Members</a>
+                        </li>
+                    }
+                    else { }
+
 
                     <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative"
-                           asp-action="Index" asp-controller="Member">Members</a>
+                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Trainer") == "active" ? "bg-primary text-white" : "text-black-alternative")"
+                           aria-current="@(Active("Trainer") == "active" ? "page" : null)"
+                           asp-action="Index" asp-controller="Trainers">Trainers</a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative"
-                           asp-action="Index" asp-controller="Trainer">Trainers</a>
+                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Sessions") == "active" ? "bg-primary text-white" : "text-black-alternative")"
+                           aria-current="@(Active("Sessions") == "active" ? "page" : null)"
+                           asp-action="Index" asp-controller="Sessions">Sessions</a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative"
-                           asp-action="Index" asp-controller="Session">Session</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 @Active("Plans")"
+                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Plans") == "active" ? "bg-primary text-white" : "text-black-alternative")"
                            aria-current="@(Active("Plans") == "active" ? "page" : null)"
                            asp-action="Index" asp-controller="Plans">Plans</a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative"
-                           asp-action="Index" asp-controller="Membership">Memberships</a>
+                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Memberships") == "active" ? "bg-primary text-white" : "text-black-alternative")"
+                           aria-current="@(Active("Memberships") == "active" ? "page" : null)"
+                           asp-action="Index" asp-controller="Memberships">Memberships</a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative"
+                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Booking") == "active" ? "bg-primary text-white" : "text-black-alternative")"
+                           aria-current="@(Active("Booking") == "active" ? "page" : null)"
                            asp-action="Index" asp-controller="Booking">Sessions Schedule</a>
                     </li>
-                    <li class="nav-item">
-                        <form asp-action="Logout" asp-controller="Account" method="post">
-                            <button type="submit" class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
-                                Logout
-                            </button>
-                        </form>
-                    </li>
-                </ul> *@
-            </div>
-        </div>
-    </nav>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item">
+                            <form asp-action="Logout" asp-controller="Account" method="post">
+                                <button type="submit" class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
+                                    Logout
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <form asp-action="Login" asp-controller="Account" method="post">
+                                <button type="submit" class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
+                                    Login
+                                </button>
+                            </form>
+                        </li>
+                    }
+
+                </ul>
+</div>
+</div>
+</nav>
 
 </header>
 

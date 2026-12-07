@@ -3,6 +3,7 @@
 using AutoMapper;
 using Gymy.BusinessLogic.Common;
 using Microsoft.Extensions.Logging;
+using ProjectGym.BusinessLogic.Attachment;
 using ProjectGym.BusinessLogic.Comman;
 using ProjectGym.BusinessLogic.Servies.Member;
 using ProjectGym.BusinessLogic.ViewModel.HeathRecord;
@@ -15,6 +16,7 @@ using ProjectGym.DataAccess.Repositories;
 public class MemberService(IUnitOfWork unitOfWork,
     IMapper mapper,
     IDateTimeProvider clock,
+    IAttachmentService attachmentService,
     ILogger<MemberService> logger) : IMemberService
 {
     public async Task<Result> CreateAsync(CreateMemberViewModel model, CancellationToken cancellationToken = default)
@@ -50,6 +52,15 @@ public class MemberService(IUnitOfWork unitOfWork,
         }
 
         var member = mapper.Map<Member>(model);
+        if (model.Photo is { Length: > 0 })
+        {
+            var saveResult = await attachmentService.SaveAsync(model.Photo,
+                AttachmentCategories.Members, cancellationToken);
+
+            if (saveResult.IsFailure)
+                return Result.Failure(saveResult.Error ?? "Cannot save the image");
+            member.ImageUrl = saveResult.Value;
+        }
 
         await unitOfWork.Members.AddAsync(member, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
@@ -194,6 +205,10 @@ public class MemberService(IUnitOfWork unitOfWork,
         {
             logger.LogWarning("Delete blocked for Member ID {MemberId}: Member has upcoming bookings", id);
             return Result.Failure("Member Has a Session");
+        }
+        if (!string.IsNullOrEmpty(member.ImageUrl))
+        {
+            await attachmentService.DeleteAsync(member.ImageUrl!);
         }
 
         await unitOfWork.Members.SoftDeleteAsync(member, cancellationToken);

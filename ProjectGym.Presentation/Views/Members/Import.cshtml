@@ -1,0 +1,94 @@
+﻿@using ProjectGym.BusinessLogic.ViewModel.Members
+@model ImportMembersViewModel
+@{
+    ViewData["Title"] = "Import Members";
+}
+
+<section class="page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="fs-3 fw-bold mb-0">Import members from Excel</h1>
+        <a asp-action="Index" class="btn btn-outline-primary-color px-4 py-2">Back to members</a>
+    </div>
+
+    <form asp-action="Import" method="post" enctype="multipart/form-data">
+        <div class="gym-info-box mb-3">
+            <label asp-for="File" class="form-label fw-semibold">Excel file (.xlsx)</label>
+            <input asp-for="File" type="file" accept=".xlsx,.xlsm" class="form-control" />
+            <span asp-validation-for="File" class="text-danger small"></span>
+
+            <p class="text-muted small mt-3 mb-1">
+                The first row must be the headers: Name, Email, Phone, DateOfBirth, Gender,
+                BuildingNumber, City, Street, Height, Weight, BloodType, Notes.
+            </p>
+            <p class="text-muted small mb-0">
+                DateOfBirth: dd/MM/yyyy &middot; Gender: Male or Female &middot; BloodType: A+, O-, AB+ ...
+            </p>
+        </div>
+
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+        <button type="submit" class="btn btn-primary-color px-4 py-2">Upload and import</button>
+    </form>
+
+    @if (Model.Rows.Count > 0)
+    {
+        <div class="alert @(Model.FailedCount > 0 ? "alert-warning" : "alert-success") mt-4">
+            <strong>@Model.ImportedCount</strong> of @Model.TotalRows rows were added.
+            @if (Model.FailedCount > 0)
+            {
+                <span>@Model.FailedCount rows were rejected, the reasons are below.</span>
+            }
+        </div>
+
+        <div class="table-responsive">
+            <table class="table members-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Row</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Reasons</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.RowNumber</td>
+                            <td>@row.Name</td>
+                            <td>@row.Email</td>
+                            <td>@row.Phone</td>
+                            <td>
+                                @if (row.IsImported)
+                                {
+                                    <span class="badge bg-success">Added</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Rejected</span>
+                                }
+                            </td>
+                            <td class="small text-muted">
+                                @if (row.HasErrors)
+                                {
+                                    <ul class="mb-0 ps-3">
+                                        @foreach (var error in row.Errors)
+                                        {
+                                            <li>@error</li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

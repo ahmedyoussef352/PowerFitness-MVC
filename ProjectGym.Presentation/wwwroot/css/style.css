@@ -761,3 +761,200 @@ footer .footer-content .location p {
     background-color: var(--primary-color) !important;
     color: #fff !important;
 }
+
+/* ================= Access Denied page: layout + animation ================= */
+
+.access-denied-section {
+    min-height: 70vh;
+    padding: 3rem 1rem;
+}
+
+.access-denied-card {
+    background: #fff;
+    border: 1px solid #e9ecff;
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(16, 16, 40, .08);
+    padding: 2.75rem 2.25rem;
+    width: 100%;
+    max-width: 620px;
+    animation: adFadeUp .55s cubic-bezier(.22, .61, .36, 1) both;
+}
+
+.access-denied-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: var(--primary-color, #050070);
+    color: #fff;
+    font-size: 2.25rem;
+    animation: adPop .6s cubic-bezier(.34, 1.56, .64, 1) .1s both;
+}
+
+    .access-denied-icon i {
+        display: inline-block;
+        animation: adNudge 2.6s ease-in-out 1.2s infinite;
+    }
+
+    .access-denied-icon::after {
+        content: "";
+        position: absolute;
+        inset: -14px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        opacity: 0;
+        animation: adPulse 2.6s ease-out .9s infinite;
+        pointer-events: none;
+    }
+
+.access-denied-code {
+    color: #9aa0b4;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    animation: adFadeUp .5s ease-out .15s both;
+}
+
+.access-denied-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--black-alternative, #242424);
+    animation: adFadeUp .5s ease-out .25s both;
+}
+
+.access-denied-text {
+    color: #6b7280;
+    max-width: 34rem;
+    margin-inline: auto;
+    animation: adFadeUp .5s ease-out .35s both;
+}
+
+.access-denied-card .btn-primary-color {
+    background: var(--primary-color, #050070);
+    border: 2px solid var(--primary-color, #050070);
+    color: #fff;
+    border-radius: 10px;
+    font-weight: 500;
+    animation: adFadeUp .5s ease-out .45s both;
+    transition: transform .18s ease, box-shadow .18s ease, background-color .2s ease;
+}
+
+    .access-denied-card .btn-primary-color:hover {
+        background: #03004d;
+        border-color: #03004d;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12);
+    }
+
+.access-denied-card .btn-outline-primary-color {
+    background: transparent;
+    border: 2px solid var(--primary-color, #050070);
+    color: var(--primary-color, #050070);
+    border-radius: 10px;
+    font-weight: 500;
+    animation: adFadeUp .5s ease-out .45s both;
+    transition: transform .18s ease, box-shadow .18s ease, background-color .2s ease;
+}
+
+    .access-denied-card .btn-outline-primary-color:hover {
+        background: var(--primary-color, #050070);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12);
+    }
+
+@keyframes adFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes adPop {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes adPulse {
+    0% {
+        transform: scale(.85);
+        opacity: .45;
+    }
+
+    70% {
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1.25);
+        opacity: 0;
+    }
+}
+
+@keyframes adNudge {
+    0%, 88%, 100% {
+        transform: rotate(0deg);
+    }
+
+    91% {
+        transform: rotate(-4deg);
+    }
+
+    94% {
+        transform: rotate(4deg);
+    }
+
+    97% {
+        transform: rotate(-2deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .access-denied-card,
+    .access-denied-icon,
+    .access-denied-icon i,
+    .access-denied-code,
+    .access-denied-title,
+    .access-denied-text,
+    .access-denied-card .btn-primary-color,
+    .access-denied-card .btn-outline-primary-color {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+    }
+
+        .access-denied-icon::after {
+            display: none;
+        }
+}
+
+@media screen and (max-width: 576px) {
+    .access-denied-card {
+        padding: 2rem 1.25rem;
+    }
+
+    .access-denied-title {
+        font-size: 1.9rem;
+    }
+}

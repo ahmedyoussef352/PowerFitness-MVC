@@ -1,4 +1,5 @@
-﻿using ProjectGym.BusinessLogic.ViewModel.HeathRecord;
+﻿using Microsoft.AspNetCore.Http;
+using ProjectGym.BusinessLogic.ViewModel.HeathRecord;
 using ProjectGym.DataAccess.Enums;
 using System.ComponentModel.DataAnnotations;
 
@@ -44,8 +45,9 @@ public class CreateMemberViewModel
     [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Street name can only contain letters and spaces")]
     public string Street { get; set; } = null!;
 
+    [Required(ErrorMessage = "HealthRecord is required")]
     public HealthRecordViewModel HealthRecord { get; set; } = null!;
 
-
+    public IFormFile? Photo { get; set; }
 
 }

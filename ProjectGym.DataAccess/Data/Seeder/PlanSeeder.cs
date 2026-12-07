@@ -1,44 +1,41 @@
-﻿using ProjectGym.DataAccess.Data.Contexts;
+﻿using Microsoft.EntityFrameworkCore;
+using ProjectGym.DataAccess.Data.Contexts;
+using ProjectGym.DataAccess.Data.Seeder.Model;
 using ProjectGym.DataAccess.Entities;
 
 namespace ProjectGym.DataAccess.Data.Seeder;
 
 public static class PlanSeeder
 {
+    private const string SeederFileName = "plans.json";
     public static async Task SeedAsync(GymDbContext dbContext)
     {
-        if (dbContext.Plans.Any()) return;
+        // check
+        if (await dbContext.Plans.IgnoreQueryFilters().AnyAsync())
+            return;
 
-        var plans = new List<Plan>
+        var seederPlans = await SeederJsonLoader.LoadAsync<PlanSeedModel>(SeederFileName);
+
+        if (seederPlans == null || !seederPlans.Any())
         {
-            new()
-            {
-                Name = "Bronze",
-                Description = "Basic gym access",
-                DurationDays = 30,
-                Price = 300,
-                IsActive = true,
-                CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow)
-            },
-            new()
-            {
-                Name = "Silver",
-                Description = "Gym access with cardio classes",
-                DurationDays = 60,
-                Price = 500,
-                IsActive = true,
-                CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow)
-            },
-            new()
-            {
-                Name = "Gold",
-                Description = "Full gym access with trainer",
-                DurationDays = 90,
-                Price = 800,
-                IsActive = false,
-                CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow)
-            }
-        };
+            return;
+        }
+
+
+        var plans = seederPlans.Select(p => new Plan
+        {
+            DurationDays = p.DurationDays,
+            IsActive = p.IsActive,
+            Name = p.Name,
+            Price = p.Price,
+            Id = p.Id,
+            Description = p.Description,
+            IsDeleted = false,
+
+
+        });
+
+
 
         await dbContext.Plans.AddRangeAsync(plans);
         await dbContext.SaveChangesAsync();

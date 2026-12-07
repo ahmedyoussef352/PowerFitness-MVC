@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using ProjectGym.BusinessLogic.Attachment;
 using ProjectGym.BusinessLogic.Comman;
 using ProjectGym.BusinessLogic.Mapping;
 using ProjectGym.BusinessLogic.Servies;
@@ -21,6 +22,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IMemberShipService, MemberShipService>();
+        services.AddScoped<IMemberImportService, MemberImportService>();
+        services.AddScoped<IAttachmentService, AttachmentService>();
 
         services.AddAutoMapper(conf => { },
             typeof(MemberProfile).Assembly);

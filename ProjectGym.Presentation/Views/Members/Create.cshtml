@@ -10,7 +10,7 @@
             <h3 class="text-primary-color">Add Member</h3>
         </header>
 
-        <form asp-controller="Members" asp-action="Create" method="post">
+        <form asp-controller="Members" asp-action="Create" method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
 
             <!-- Personal Information Section -->
@@ -46,6 +46,17 @@
                             <option value="">-- Select Gender --</option>
                         </select>
                         <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Photo" class="form-label"></label>
+                        <input asp-for="Photo" class="form-control" type="file" accept=".jpg,.jpeg,.png,.avif,image/jpeg,image/png,image/avif" />
+                        <span asp-validation-for="Photo" class="text-danger"></span>
+                        <div id="photoPreviewContainer" class="mt-3 d-none">
+                            <img id="photoPreview"
+                                 alt="Selected photo preview"
+                                 class="rounded-circle"
+                                 style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #dee2e6;" />
+                        </div>
                     </div>
                 </div>
 
@@ -121,6 +132,38 @@
     </main>
 </div>
 
+@* @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+} *@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_AlertDismissScript" />
+    <script>
+        (function () {
+            const photoInput = document.getElementById('Photo');
+            const photoPreview = document.getElementById('photoPreview');
+            const photoPreviewContainer = document.getElementById('photoPreviewContainer');
+
+            if (!photoInput || !photoPreview || !photoPreviewContainer) {
+                return;
+            }
+
+            photoInput.addEventListener('change', function () {
+                const file = photoInput.files?.[0];
+
+                if (!file || !file.type.startsWith('image/')) {
+                    photoPreview.removeAttribute('src');
+                    photoPreviewContainer.classList.add('d-none');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    photoPreview.src = event.target?.result;
+                    photoPreviewContainer.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            });
+        })();
+    </script>
 }

@@ -1,11 +1,14 @@
 ﻿using Gymy.BusinessLogic.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProjectGym.BusinessLogic.Attachment;
 using ProjectGym.BusinessLogic.Servies.Member;
 using ProjectGym.BusinessLogic.ViewModel.Members;
 
 namespace ProjectGym.Presentation.Controllers
 {
-    public class MembersController(IMemberService members) : Controller
+    [Authorize(Roles = "SuperAdmin")]
+    public class MembersController(IMemberService members, IMemberImportService memberImportService, IAttachmentService attachmentService) : Controller
     {
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
@@ -50,6 +53,48 @@ namespace ProjectGym.Presentation.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Import Members View
+        [HttpGet]
+        public IActionResult Import()
+        {
+            return View(new ImportMembersViewModel());
+        }
+
+        // Import Members
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Import(ImportMembersViewModel model, CancellationToken cancellationToken)
+        {
+            if (model.File is null || model.File.Length == 0)
+            {
+                ModelState.AddModelError(string.Empty, "Choose an Excel file first.");
+                return View(new ImportMembersViewModel());
+            }
+
+            var extension = Path.GetExtension(model.File.FileName).ToLowerInvariant();
+            if (extension is not (".xlsx" or ".xlsm"))
+            {
+                ModelState.AddModelError(string.Empty, "Only .xlsx files are allowed.");
+                return View(new ImportMembersViewModel());
+            }
+
+            await using var stream = model.File.OpenReadStream();
+
+            var result = await memberImportService.ImportAsync(stream, cancellationToken);
+
+            if (!result.IsSuccess || result.Value is null)
+            {
+                ModelState.AddModelError(string.Empty, result.Error ?? "The import failed.");
+                TempData["Error"] = "Cannot Import Members.";
+                return View(new ImportMembersViewModel());
+            }
+
+            TempData["Success"] = result.Value.ImportedCount > 0
+                ? $"Imported {result.Value.ImportedCount} members, {result.Value.FailedCount} rejected."
+                : "Nothing was imported, check the errors below.";
+
+            return View(result.Value);
+        }
         // Member Details
         public async Task<IActionResult> MemberDetails(int id, CancellationToken cancellationToken)
         {
@@ -147,5 +192,29 @@ namespace ProjectGym.Presentation.Controllers
             TempData["Success"] = "Member Deleted Successfully.";
             return RedirectToAction(nameof(Index));
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Photo(string storageKey, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(storageKey))
+                return NotFound();
+
+            var result = await attachmentService.GetAsync(storageKey, cancellationToken);
+            if (!result.IsSuccess || result.Value is null)
+                return NotFound();
+
+            var ext = Path.GetExtension(storageKey).ToLowerInvariant();
+            var contentType = ext switch
+            {
+                ".png" => "image/png",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".avif" => "image/avif",
+                _ => "application/octet-stream"
+            };
+
+            return File(result.Value, contentType);
+        }
     }
+
 }

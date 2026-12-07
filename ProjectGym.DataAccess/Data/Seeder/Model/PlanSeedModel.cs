@@ -1,0 +1,17 @@
+﻿namespace ProjectGym.DataAccess.Data.Seeder.Model
+{
+    public class PlanSeedModel
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        public int DurationDays { get; set; }
+
+        public decimal Price { get; set; }
+
+        public bool IsActive { get; set; }
+    }
+}

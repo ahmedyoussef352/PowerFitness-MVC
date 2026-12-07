@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectGym.BusinessLogic.Servies.Dashboard;
 
 namespace ProjectGym.Presentation.Controllers
 {
+    [Authorize]
     public class HomeController(IDashboardService dashboardService) : Controller
     {
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -16,6 +18,8 @@ namespace ProjectGym.Presentation.Controllers
         {
             return View();
         }
+
+
 
     }
 }
