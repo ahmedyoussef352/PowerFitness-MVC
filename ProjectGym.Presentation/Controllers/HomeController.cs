@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectGym.BusinessLogic.Servies.Dashboard;
 
@@ -14,6 +15,15 @@ namespace ProjectGym.Presentation.Controllers
 
         public IActionResult Privacy()
         {
+            return View();
+        }
+
+        [AllowAnonymous]
+        public IActionResult AccessDenied(string returnUrl = null)
+        {
+            ViewData["Title"] = "Access Denied";
+            ViewData["ReturnUrl"] = returnUrl;
+            Response.StatusCode = StatusCodes.Status403Forbidden;
             return View();
         }
 
