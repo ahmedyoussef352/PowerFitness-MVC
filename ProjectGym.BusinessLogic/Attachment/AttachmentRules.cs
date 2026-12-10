@@ -10,7 +10,8 @@
             ".jpg",
             ".jpeg",
             ".png",
-            ".avif"
+            ".avif",
+            ".webp"
             };
     }
 }

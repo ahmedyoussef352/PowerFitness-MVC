@@ -958,3 +958,11 @@ footer .footer-content .location p {
         font-size: 1.9rem;
     }
 }
+.avatar-initials {
+    display: inline-grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .02em;
+}

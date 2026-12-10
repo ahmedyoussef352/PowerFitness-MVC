@@ -15,6 +15,7 @@ namespace ProjectGym.BusinessLogic.Mapping
                 Name = trainer.Name,
                 Email = trainer.Email,
                 Phone = trainer.Phone,
+                PhotoUrl = trainer.ImageUrl,
                 Specialties = trainer.Speciality.ToString()
             };
         }
@@ -57,6 +58,7 @@ namespace ProjectGym.BusinessLogic.Mapping
                 Name = trainer.Name,
                 Email = trainer.Email,
                 Phone = trainer.Phone,
+                PhotoUrl = trainer.ImageUrl,
                 DateOfBirth = trainer.DateOfBirth.ToShortDateString(),
                 Address = $"{trainer.Address.BuildingNumber} - {trainer.Address.Street} - {trainer.Address.City}",
                 Specialties = trainer.Speciality.ToString()

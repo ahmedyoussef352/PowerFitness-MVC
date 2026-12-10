@@ -9,7 +9,8 @@
             <partial name="_TempDataAlerts" />
             <header class="d-flex justify-content-end mt-5 mb-4 align-items-center">
                 <div class="d-flex flex-wrap gap-2">
-    <a asp-controller="Members" asp-action="Import" class="btn btn-success fw-medium rounded-pill px-4 py-3">Import Excel</a>
+    <a asp-controller="Members" asp-action="Import" class="btn btn-outline-primary rounded-pill px-4 py-3">
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i>Import from Excel</a>
     <a asp-controller="Members" asp-action="Create" class="btn btn-fill fw-medium rounded-pill px-4 py-3">+ Add Member</a>
 </div>
                 
@@ -35,11 +36,8 @@
                                 <tr>
                                     <td>
                                         <span class="avatar">
-                                            <img src="@(string.IsNullOrWhiteSpace(member.PhotoUrl) ?
-Url.Content("~/images/logo.jpg") 
-: Url.Action("Photo", "Members", new { storageKey = member.PhotoUrl }))"
-     alt="Member Avatar"
-     class="rounded-circle member-photo" />
+
+<partial name="_Avatar" model="(member.PhotoUrl, member.Name, 44)" />
                                         </span>
                                     </td>
                                     <td><span>@member.Name</span></td>

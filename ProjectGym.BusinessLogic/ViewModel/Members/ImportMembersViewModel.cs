@@ -29,6 +29,7 @@ public class MemberImportRow
     public decimal? Weight { get; set; }
     public BloodType? BloodType { get; set; }
     public string? Notes { get; set; }
+    public string? Photo { get; set; }
 
     public bool IsImported { get; set; }
     public List<string> Errors { get; set; } = [];

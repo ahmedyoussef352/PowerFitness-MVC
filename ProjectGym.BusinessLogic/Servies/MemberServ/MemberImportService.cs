@@ -1,7 +1,9 @@
 using AutoMapper;
 using ClosedXML.Excel;
 using Gymy.BusinessLogic.Common;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using ProjectGym.BusinessLogic.Attachment;
 using ProjectGym.BusinessLogic.Comman;
 using ProjectGym.BusinessLogic.ViewModel.Members;
 using ProjectGym.DataAccess.Enums;
@@ -16,6 +18,7 @@ namespace ProjectGym.BusinessLogic.Servies.Member;
 public class MemberImportService(
     IUnitOfWork unitOfWork,
     IMapper mapper,
+    IAttachmentService attachmentService,
     IDateTimeProvider clock,
     ILogger<MemberImportService> logger) : IMemberImportService
 {
@@ -58,6 +61,15 @@ public class MemberImportService(
 
             var headerRow = usedRows[0];
             var columns = MapColumns(headerRow);
+            var photoColumn = columns.TryGetValue("photo", out var photoColumnNumber)
+                ? photoColumnNumber
+                : (int?)null;
+
+            if (sheet.Pictures.Any() && photoColumn is null)
+            {
+                return Result<ImportMembersViewModel>.Failure(
+                    "Add an optional Photo header and anchor each embedded image in that row's Photo cell.");
+            }
 
             var missing = RequiredColumns.Where(c => !columns.ContainsKey(c)).ToList();
             if (missing.Count > 0)
@@ -79,6 +91,7 @@ public class MemberImportService(
 
             var rows = new List<MemberImportRow>();
             var toInsert = new List<(MemberImportRow Row, GymMember Member)>();
+            var savedPhotoKeys = new List<string>();
 
             for (var i = 1; i < usedRows.Count; i++)
             {
@@ -88,12 +101,57 @@ public class MemberImportService(
 
                 if (ValidateRow(usedRows[i], columns, importRow, takenEmails, takenPhones))
                 {
-                    var member = mapper.Map<GymMember>(importRow);
-                    member.JoinDate = clock.Today;
+                    string? photoError = null;
+                    var photo = photoColumn.HasValue
+                        ? EmbeddedExcelPhotoReader.Read(sheet, importRow.RowNumber, photoColumn.Value, out photoError)
+                        : null;
 
-                    takenEmails.Add(member.Email);
-                    takenPhones.Add(member.Phone);
-                    toInsert.Add((importRow, member));
+                    if (photoError is not null)
+                    {
+                        importRow.Errors.Add(photoError);
+                    }
+                    else
+                    {
+                        string? photoKey = null;
+                        if (photo is not null)
+                        {
+                            try
+                            {
+                                await using var photoStream = new MemoryStream(photo.Bytes);
+                                var formFile = new FormFile(photoStream, 0, photoStream.Length, "Photo", photo.FileName)
+                                {
+                                    Headers = new HeaderDictionary(),
+                                    ContentType = photo.ContentType
+                                };
+                                var savePhotoResult = await attachmentService.SaveAsync(
+                                    formFile, AttachmentCategories.Members, cancellationToken);
+
+                                if (savePhotoResult.IsFailure)
+                                    importRow.Errors.Add(savePhotoResult.Error ?? "The photo could not be saved.");
+                                else
+                                {
+                                    photoKey = savePhotoResult.Value;
+                                    savedPhotoKeys.Add(photoKey!);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                logger.LogWarning(ex, "Could not save photo for imported member row {RowNumber}", importRow.RowNumber);
+                                importRow.Errors.Add("The photo could not be saved.");
+                            }
+                        }
+
+                        if (!importRow.HasErrors)
+                        {
+                            importRow.Photo = photoKey;
+                            var member = mapper.Map<GymMember>(importRow);
+                            member.JoinDate = clock.Today;
+
+                            takenEmails.Add(member.Email);
+                            takenPhones.Add(member.Phone);
+                            toInsert.Add((importRow, member));
+                        }
+                    }
                 }
 
                 rows.Add(importRow);
@@ -101,16 +159,28 @@ public class MemberImportService(
 
             if (toInsert.Count > 0)
             {
-                foreach (var (_, member) in toInsert)
-                    await unitOfWork.Members.AddAsync(member, cancellationToken);
-
                 try
                 {
+                    foreach (var (_, member) in toInsert)
+                        await unitOfWork.Members.AddAsync(member, cancellationToken);
+
                     await unitOfWork.CommitAsync(cancellationToken);
                 }
                 catch (Exception ex)
                 {
                     logger.LogError(ex, "Member import failed while saving {Count} members", toInsert.Count);
+                    foreach (var photoKey in savedPhotoKeys)
+                    {
+                        try
+                        {
+                            await attachmentService.DeleteAsync(photoKey, cancellationToken);
+                        }
+                        catch (Exception cleanupException)
+                        {
+                            logger.LogWarning(cleanupException, "Could not remove imported member photo {PhotoKey}", photoKey);
+                        }
+                    }
+
                     return Result<ImportMembersViewModel>.Failure(
                         "The members could not be saved. Nothing was imported.");
                 }

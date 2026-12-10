@@ -209,6 +209,7 @@ namespace ProjectGym.Presentation.Controllers
             {
                 ".png" => "image/png",
                 ".jpg" or ".jpeg" => "image/jpeg",
+                ".webp" => "image/webp",
                 ".avif" => "image/avif",
                 _ => "application/octet-stream"
             };

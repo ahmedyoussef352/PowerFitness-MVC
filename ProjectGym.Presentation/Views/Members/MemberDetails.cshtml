@@ -9,8 +9,7 @@
                 <div class="col-md-6">
                     <div class="card gym-card border-0 p-3 pt-0 mt-5">
                         <div class="text-center">
-                            <img src="@(string.IsNullOrWhiteSpace(Model.PhotoUrl) ? Url.Content("~/images/card-header.jpg") : Url.Action ("photo","Members",new {StorageKey = Model.PhotoUrl} ))" alt="MemberName" class="rounded-circle gym-avatar" />
-                        </div>
+<partial name="_Avatar" model="(Model.PhotoUrl, Model.Name, 96)" />                        </div>
                         <div class="card-body text-center pt-3">
                             <h2 class="mb-1 text-primary-color fw-bold">@Model.Name</h2>
                             <h5 class="mb-2 pb-3 border-bottom d-block text-black-alternative">@(Model.PlanName)</h5>

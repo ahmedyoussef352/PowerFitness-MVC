@@ -16,7 +16,7 @@ public class MemberImportProfile : Profile
             .ForMember(d => d.UpdatedAt, o => o.Ignore())
             .ForMember(d => d.Deleted, o => o.Ignore())
             .ForMember(d => d.IsDeleted, o => o.Ignore())
-            .ForMember(d => d.ImageUrl, o => o.Ignore())
+            .ForMember(d => d.ImageUrl, o => o.MapFrom(s => s.Photo))
             .ForMember(d => d.JoinDate, o => o.Ignore())
             .ForMember(d => d.MemberShips, o => o.Ignore())
             .ForMember(d => d.Bookings, o => o.Ignore())

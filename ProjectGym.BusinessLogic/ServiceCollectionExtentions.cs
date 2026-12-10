@@ -18,6 +18,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMemberService, MemberService>();
         services.AddScoped<IPlanService, PlanService>();
         services.AddScoped<ITrainerService, TrainerService>();
+        services.AddScoped<ITrainerImportService, TrainerImportService>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IDashboardService, DashboardService>();

@@ -1,14 +1,17 @@
-﻿using Gymy.BusinessLogic.Common;
+using Gymy.BusinessLogic.Common;
 using Microsoft.AspNetCore.Mvc;
+using ProjectGym.BusinessLogic.Attachment;
 using ProjectGym.BusinessLogic.Servies.TrainerServ;
 using ProjectGym.BusinessLogic.ViewModel.Members;
 using ProjectGym.BusinessLogic.ViewModel.Trainers;
 
 namespace ProjectGym.Presentation.Controllers;
 
-public class TrainersController(ITrainerService trainers) : Controller
+public class TrainersController(
+    ITrainerService trainers,
+    ITrainerImportService trainerImportService,
+    IAttachmentService attachmentService) : Controller
 {
-    // Trainers View
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
@@ -23,25 +26,76 @@ public class TrainersController(ITrainerService trainers) : Controller
         return View(result.Value);
     }
 
-    // Add Trainer View
     [HttpGet]
-    public IActionResult Create()
+    public IActionResult Import() => View(new ImportTrainersViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Import(ImportTrainersViewModel model, CancellationToken cancellationToken)
     {
-        return View();
+        if (model.File is null || model.File.Length == 0)
+        {
+            ModelState.AddModelError(string.Empty, "Choose an Excel file first.");
+            return View(new ImportTrainersViewModel());
+        }
+
+        var extension = Path.GetExtension(model.File.FileName).ToLowerInvariant();
+        if (extension is not (".xlsx" or ".xlsm"))
+        {
+            ModelState.AddModelError(string.Empty, "Only .xlsx files are allowed.");
+            return View(new ImportTrainersViewModel());
+        }
+
+        await using var stream = model.File.OpenReadStream();
+        var result = await trainerImportService.ImportAsync(stream, cancellationToken);
+
+        if (!result.IsSuccess || result.Value is null)
+        {
+            ModelState.AddModelError(string.Empty, result.Error ?? "The import failed.");
+            TempData["Error"] = "Cannot Import Trainers.";
+            return View(new ImportTrainersViewModel());
+        }
+
+        TempData["Success"] = result.Value.ImportedCount > 0
+            ? $"Imported {result.Value.ImportedCount} trainers, {result.Value.FailedCount} rejected."
+            : "Nothing was imported, check the errors below.";
+
+        return View(result.Value);
     }
 
-    // Post Add Trainer View
+    [HttpGet]
+    public async Task<IActionResult> Photo(string storageKey, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(storageKey))
+            return NotFound();
+
+        var result = await attachmentService.GetAsync(storageKey, cancellationToken);
+        if (!result.IsSuccess || result.Value is null)
+            return NotFound();
+
+        var contentType = Path.GetExtension(storageKey).ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".webp" => "image/webp",
+            ".avif" => "image/avif",
+            _ => "application/octet-stream"
+        };
+
+        return File(result.Value, contentType);
+    }
+
+    [HttpGet]
+    public IActionResult Create() => View();
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateTrainerViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
-        {
             return View(model);
-        }
 
         Result result = await trainers.CreateAsync(model, cancellationToken);
-
         if (!result.IsSuccess)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Cannot create trainer.");
@@ -53,46 +107,34 @@ public class TrainersController(ITrainerService trainers) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Details Trainer
     [HttpGet]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         var result = await trainers.GetDetailsByIdAsync(id, cancellationToken);
-
-        if (!result.IsSuccess || result.Value == null)
-        {
+        if (!result.IsSuccess || result.Value is null)
             return NotFound();
-        }
 
         return View(result.Value);
     }
 
-    // Get Edit Trainer View
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var result = await trainers.GetForUpdateAsync(id, cancellationToken);
-
-        if (!result.IsSuccess || result.Value == null)
-        {
+        if (!result.IsSuccess || result.Value is null)
             return NotFound();
-        }
 
         return View(result.Value);
     }
 
-    // Post Edit Trainer
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit([FromRoute] int id, EditTrainerViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
-        {
             return View(model);
-        }
 
-        Result result = await trainers.UpdateAsync(id: id, model: model, cancellationToken: cancellationToken);
-
+        var result = await trainers.UpdateAsync(id, model, cancellationToken);
         if (!result.IsSuccess)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Cannot update trainer.");
@@ -104,29 +146,23 @@ public class TrainersController(ITrainerService trainers) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Get Delete Trainer View
     [HttpGet]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var result = await trainers.GetForDeleteAsync(id, cancellationToken);
-
-        if (!result.IsSuccess || result.Value == null)
-        {
+        if (!result.IsSuccess || result.Value is null)
             return NotFound();
-        }
 
         ViewBag.TrainerId = id;
         return View(result.Value);
     }
 
-    // Post Delete Trainer View
     [HttpPost]
     [ValidateAntiForgeryToken]
     [ActionName("Delete")]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
     {
         var result = await trainers.DeleteAsync(id, cancellationToken);
-
         if (!result.IsSuccess)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Cannot delete trainer.");
