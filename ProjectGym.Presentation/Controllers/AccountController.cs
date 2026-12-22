@@ -39,7 +39,11 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
             user.UserName!, model.Password, model.RememberMe, lockoutOnFailure: true);
 
         if (result.Succeeded)
+        {
+            if (await signInManager.UserManager.IsInRoleAsync(user, "User"))
+                return RedirectToAction("Index", "Home");
             return RedirectToLocal(model.ReturnUrl);
+        }
 
         var errorMessage = result.IsLockedOut
             ? "Your account is locked. Please try again later."
@@ -59,7 +63,9 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
     }
 
     private IActionResult RedirectToLocal(string? returnUrl)
-        => !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+        => User.IsInRole("User")
+            ? RedirectToAction("Index", "Home")
+            : !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
             ? LocalRedirect(returnUrl)
             : RedirectToAction("Index", "Home");
 
@@ -74,3 +80,5 @@ public class AccountController(SignInManager<ApplicationUser> signInManager) : C
         return View();
     }
 }
+
+

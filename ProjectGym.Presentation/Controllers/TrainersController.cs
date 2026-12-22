@@ -1,5 +1,6 @@
 using Gymy.BusinessLogic.Common;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using ProjectGym.BusinessLogic.Attachment;
 using ProjectGym.BusinessLogic.Servies.TrainerServ;
 using ProjectGym.BusinessLogic.ViewModel.Members;
@@ -7,10 +8,12 @@ using ProjectGym.BusinessLogic.ViewModel.Trainers;
 
 namespace ProjectGym.Presentation.Controllers;
 
+[Authorize]
 public class TrainersController(
     ITrainerService trainers,
     ITrainerImportService trainerImportService,
-    IAttachmentService attachmentService) : Controller
+    IAttachmentService attachmentService,
+    ILogger<TrainersController> logger) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -27,14 +30,17 @@ public class TrainersController(
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     public IActionResult Import() => View(new ImportTrainersViewModel());
 
     [HttpPost]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Import(ImportTrainersViewModel model, CancellationToken cancellationToken)
     {
         if (model.File is null || model.File.Length == 0)
         {
+            logger.LogWarning("Trainer import validation failed: no Excel file was uploaded");
             ModelState.AddModelError(string.Empty, "Choose an Excel file first.");
             return View(new ImportTrainersViewModel());
         }
@@ -42,6 +48,7 @@ public class TrainersController(
         var extension = Path.GetExtension(model.File.FileName).ToLowerInvariant();
         if (extension is not (".xlsx" or ".xlsm"))
         {
+            logger.LogWarning("Trainer import validation failed: unsupported file extension {Extension}", extension);
             ModelState.AddModelError(string.Empty, "Only .xlsx files are allowed.");
             return View(new ImportTrainersViewModel());
         }
@@ -86,14 +93,19 @@ public class TrainersController(
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     public IActionResult Create() => View();
 
     [HttpPost]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateTrainerViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
+        {
+            LogValidationFailure("Create");
             return View(model);
+        }
 
         Result result = await trainers.CreateAsync(model, cancellationToken);
         if (!result.IsSuccess)
@@ -118,6 +130,7 @@ public class TrainersController(
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var result = await trainers.GetForUpdateAsync(id, cancellationToken);
@@ -128,11 +141,15 @@ public class TrainersController(
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit([FromRoute] int id, EditTrainerViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
+        {
+            LogValidationFailure("Edit", id);
             return View(model);
+        }
 
         var result = await trainers.UpdateAsync(id, model, cancellationToken);
         if (!result.IsSuccess)
@@ -147,6 +164,7 @@ public class TrainersController(
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var result = await trainers.GetForDeleteAsync(id, cancellationToken);
@@ -158,6 +176,7 @@ public class TrainersController(
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,SuperAdmin")]
     [ValidateAntiForgeryToken]
     [ActionName("Delete")]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
@@ -173,4 +192,14 @@ public class TrainersController(
         TempData["Success"] = "Trainer Deleted Successfully.";
         return RedirectToAction(nameof(Index));
     }
+
+    private void LogValidationFailure(string action, int? trainerId = null)
+    {
+        var errors = ModelState.Where(entry => entry.Value?.Errors.Count > 0)
+            .Select(entry => $"{entry.Key}: {string.Join("; ", entry.Value!.Errors.Select(error => error.ErrorMessage))}")
+            .ToArray();
+        logger.LogWarning("Trainer {Action} validation failed for ID {TrainerId}. Fields: {ValidationErrors}", action, trainerId, string.Join(" | ", errors));
+    }
 }
+
+

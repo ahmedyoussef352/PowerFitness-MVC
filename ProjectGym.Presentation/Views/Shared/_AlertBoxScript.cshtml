@@ -1,0 +1,12 @@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const alertBox = document.getElementById("alert") || document.getElementById("Alert");
+        if (!alertBox) return;
+
+        window.setTimeout(() => {
+            alertBox.style.transition = "opacity 0.5s ease";
+            alertBox.style.opacity = "0";
+            window.setTimeout(() => alertBox.remove(), 500);
+        }, 3000);
+    });
+</script>

@@ -1,0 +1,95 @@
+@model ProjectGym.BusinessLogic.ViewModel.Home.HomeDashboardViewModel
+@using ProjectGym.Presentation.Models.Administration
+@{
+    ViewData["Title"] = "Dashboard";
+    var isSuperAdmin = User.IsInRole("SuperAdmin");
+    var admins = ViewBag.AdminAccounts as IReadOnlyList<AdminAccountViewModel> ?? Array.Empty<AdminAccountViewModel>();
+    var users = ViewBag.UserAccounts as IReadOnlyList<AccountSummaryViewModel> ?? Array.Empty<AccountSummaryViewModel>();
+}
+<div class="container dashboard-page py-3 py-lg-4">
+    <partial name="_TempDataAlerts" />
+    <section class="dashboard-heading mb-4 mb-lg-5">
+        <div class="dashboard-hero-content d-flex flex-column align-items-center text-center gap-3">
+            <div class="dashboard-hero-copy">
+                <span class="dashboard-eyebrow">POWER FITNESS</span>
+                <h1 class="display-5 fw-bold mb-1">Dashboard</h1>
+                <p class="text-muted mb-0">Your gym at a glance.</p>
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                @if (isSuperAdmin)
+                {
+                    <a asp-controller="Administration" asp-action="CreateAdmin" class="btn btn-outline-primary btn-lg"><i class="bi bi-shield-plus me-2"></i>Add Admin</a>
+                }
+            </div>
+        </div>
+    </section>
+    <section aria-label="Gym statistics" class="row g-3 g-xl-4">
+        <div class="col-6 col-xl-3"><div class="card dashboard-card dashboard-stat h-100 border-0"><div class="card-body"><span class="dashboard-stat-icon"><i class="bi bi-people"></i></span><p class="dashboard-stat-label">Total Members</p><div class="dashboard-stat-value">@Model.TotalMembers</div><a class="btn btn-outline-primary btn-sm mt-1" asp-controller="Members" asp-action="Index">View members <i class="bi bi-arrow-up-right ms-1"></i></a></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card dashboard-card dashboard-stat h-100 border-0"><div class="card-body"><span class="dashboard-stat-icon"><i class="bi bi-person-check"></i></span><p class="dashboard-stat-label">Active Members</p><div class="dashboard-stat-value">@Model.ActiveMembers</div><a class="btn btn-outline-primary btn-sm mt-1" asp-controller="Memberships" asp-action="Index">View memberships <i class="bi bi-arrow-up-right ms-1"></i></a></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card dashboard-card dashboard-stat h-100 border-0"><div class="card-body"><span class="dashboard-stat-icon"><i class="bi bi-person-workspace"></i></span><p class="dashboard-stat-label">Trainers</p><div class="dashboard-stat-value">@Model.Trainers</div><a class="btn btn-outline-primary btn-sm mt-1" asp-controller="Trainers" asp-action="Index">View trainers <i class="bi bi-arrow-up-right ms-1"></i></a></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card dashboard-card dashboard-stat h-100 border-0"><div class="card-body"><span class="dashboard-stat-icon"><i class="bi bi-calendar-event"></i></span><p class="dashboard-stat-label">Upcoming Sessions</p><div class="dashboard-stat-value">@Model.UpcomingSessions</div><a class="btn btn-outline-primary btn-sm mt-1" asp-controller="Booking" asp-action="Index">Open schedule <i class="bi bi-arrow-up-right ms-1"></i></a></div></div></div>
+    </section>
+    <section class="row g-3 g-xl-4 mt-1">
+        <div class="col-12 col-lg-7"><div class="card dashboard-card dashboard-panel h-100 border-0"><div class="card-body"><div class="dashboard-panel-heading"><span class="dashboard-panel-icon"><i class="bi bi-lightning-charge"></i></span><div><h2 class="h5 mb-1">Quick actions</h2><p class="text-muted small mb-0">Common tasks for your gym.</p></div></div><div class="d-flex flex-wrap gap-2 mt-4"><a class="btn btn-outline-primary" asp-controller="Members" asp-action="Create"><i class="bi bi-person-plus me-1"></i>Add Member</a><a class="btn btn-outline-primary" asp-controller="Memberships" asp-action="Create"><i class="bi bi-card-checklist me-1"></i>Add Membership</a><a class="btn btn-outline-primary" asp-controller="Sessions" asp-action="Create"><i class="bi bi-calendar-plus me-1"></i>Add Session</a><a class="btn btn-outline-primary" asp-controller="Plans" asp-action="Index"><i class="bi bi-tags me-1"></i>View Plans</a></div></div></div></div>
+        <div class="col-12 col-lg-5"><div class="card dashboard-card dashboard-panel h-100 border-0"><div class="card-body"><div class="dashboard-panel-heading"><span class="dashboard-panel-icon"><i class="bi bi-activity"></i></span><div><h2 class="h5 mb-1">Session overview</h2><p class="text-muted small mb-0">Current session activity.</p></div></div><div class="dashboard-metric-row"><span>Ongoing sessions</span><strong>@Model.OngoingSessions</strong></div><div class="dashboard-metric-row"><span>Completed sessions</span><strong>@Model.CompletedSessions</strong></div></div></div></div>
+    </section>
+    @if (isSuperAdmin)
+    {
+        <section class="card dashboard-card dashboard-panel border-0 mt-3 mt-xl-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                    <div class="dashboard-panel-heading mb-0"><span class="dashboard-panel-icon"><i class="bi bi-shield-lock"></i></span><div><h2 class="h5 mb-1">Admin Accounts <span class="badge text-bg-light ms-1">@admins.Count</span></h2><p class="text-muted small mb-0">Manage administrator access.</p></div></div>
+                    <div class="d-flex flex-wrap gap-2"><a asp-controller="Administration" asp-action="Index" class="btn btn-outline-secondary">View all</a><a asp-controller="Administration" asp-action="AuditLogs" class="btn btn-outline-secondary">Audit Logs</a></div>
+                </div>
+                @if (admins.Count == 0)
+                {
+                    <div class="dashboard-empty"><i class="bi bi-person-x"></i><span>No admin accounts found.</span></div>
+                }
+                else
+                {
+                    <div class="table-responsive"><table class="table dashboard-table align-middle mb-0"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th class="text-end">Action</th></tr></thead><tbody>
+                    @foreach (var admin in admins)
+                    {
+                        <tr><td class="fw-semibold">@admin.FullName</td><td>@admin.Email</td><td><span class="badge rounded-pill @(admin.IsActive ? "text-bg-success" : "text-bg-secondary")">@(admin.IsActive ? "Active" : "Deactivated")</span></td><td class="text-end"><form asp-controller="Administration" asp-action="ToggleAdmin" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@admin.Id" /><button class="btn btn-sm @(admin.IsActive ? "btn-outline-danger" : "btn-outline-success")" type="submit">@(admin.IsActive ? "Deactivate" : "Activate")</button></form></td></tr>
+                    }
+                    </tbody></table></div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="card dashboard-card dashboard-panel border-0 mt-3 mt-xl-4">
+        <div class="card-body p-3 p-lg-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                <div class="dashboard-panel-heading mb-0">
+                    <span class="dashboard-panel-icon"><i class="bi bi-people"></i></span>
+                    <div><h2 class="h5 mb-1">User Accounts <span class="badge text-bg-light ms-1">@users.Count</span></h2><p class="text-muted small mb-0">Accounts with access to view plans.</p></div>
+                </div>
+                <a asp-controller="UserAccounts" asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add User</a>
+            </div>
+            @if (users.Count == 0)
+            {
+                <div class="dashboard-empty"><i class="bi bi-person-x"></i><span>No user accounts found.</span></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle mb-0">
+                        <thead><tr><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var account in users)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@account.FullName</td>
+                                <td>@account.Email</td>
+                                <td><span class="badge rounded-pill @(account.IsActive ? "text-bg-success" : "text-bg-secondary")">@(account.IsActive ? "Active" : "Deactivated")</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+

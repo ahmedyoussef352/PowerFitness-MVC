@@ -6,6 +6,7 @@ using ProjectGym.BusinessLogic.Servies;
 using ProjectGym.BusinessLogic.Servies.Dashboard;
 using ProjectGym.BusinessLogic.Servies.Member;
 using ProjectGym.BusinessLogic.Servies.MemberShipServ;
+using ProjectGym.BusinessLogic.Servies.BookingServ;
 using ProjectGym.BusinessLogic.Servies.Plan;
 using ProjectGym.BusinessLogic.Servies.TrainerServ;
 
@@ -23,8 +24,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IMemberShipService, MemberShipService>();
+        services.AddScoped<IBookingService, BookingService>();
         services.AddScoped<IMemberImportService, MemberImportService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
+        services.AddSignalR();
 
         services.AddAutoMapper(conf => { },
             typeof(MemberProfile).Assembly);

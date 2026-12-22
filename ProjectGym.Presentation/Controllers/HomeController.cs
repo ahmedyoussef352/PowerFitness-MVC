@@ -2,24 +2,17 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectGym.BusinessLogic.Servies.Dashboard;
 
-namespace ProjectGym.Presentation.Controllers
+namespace ProjectGym.Presentation.Controllers;
+
+[Authorize(Roles = "Admin,SuperAdmin,User")]
+public class HomeController(IDashboardService dashboardService) : Controller
 {
-    [Authorize]
-    public class HomeController(IDashboardService dashboardService) : Controller
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        public async Task<IActionResult> Index(CancellationToken cancellationToken)
-        {
-            var result = await dashboardService.GetHomePageStatistics(cancellationToken: cancellationToken);
-            ViewData["Title"] = "Home";
-            return View(result.Value);
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
-
-
+        var result = await dashboardService.GetHomePageStatistics(cancellationToken: cancellationToken);
+        ViewData["Title"] = "Home";
+        return View(result.Value);
     }
+
+    public IActionResult Privacy() => View();
 }

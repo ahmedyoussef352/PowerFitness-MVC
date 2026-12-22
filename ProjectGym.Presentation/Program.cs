@@ -80,6 +80,10 @@ app.UseAuthorization();
 app.UseSerilogMiddleware();
 
 app.MapStaticAssets();
+
+// Map SignalR hubs
+//app.MapHub<ChatHub>("/chatHub");
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
@@ -90,13 +94,23 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateAsyncScope();
 
     var dbContext = scope.ServiceProvider.GetRequiredService<GymDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
-    await dbContext.Database.MigrateAsync();
-
-    await DatabaseSeeder.SeedAllAsync(userManager, roleManager, app.Configuration, dbContext);
+    try
+    {
+        await dbContext.Database.MigrateAsync();
+        await DatabaseSeeder.SeedAllAsync(userManager, roleManager, app.Configuration, dbContext);
+    }
+    catch (Exception exception)
+    {
+        logger.LogCritical(exception,
+            "Database migration or seeding failed. The web host will start, but database-backed pages need a working SQL Server connection.");
+    }
 }
 
 app.Run();
+
+

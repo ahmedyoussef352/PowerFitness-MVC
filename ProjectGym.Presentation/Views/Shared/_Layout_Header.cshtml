@@ -1,101 +1,84 @@
-﻿@using ProjectGym.DataAccess.Data.Seeder
+@using ProjectGym.DataAccess.Data.Seeder
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    string Active(string name) =>
-    string.Equals(controller, name, StringComparison.OrdinalIgnoreCase)
-    ? "active" : "";
+    var isStaff = User.IsInRole(IdentityRoleNames.Admin) || User.IsInRole(IdentityRoleNames.SuperAdmin);
+    var isSuperAdmin = User.IsInRole(IdentityRoleNames.SuperAdmin);
+    var isRegularUser = User.IsInRole(IdentityRoleNames.User);
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
-
 <header>
-    <!-- ^ navbar -->
-    <nav class="navbar navbar-expand-lg bg-white my-3">
+    <nav class="navbar navbar-expand-xl bg-white my-2 shadow-sm rounded-3 px-2 px-lg-3 site-navbar">
         <div class="container">
-            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                <img src="~/images/logo.jpg" alt="Power fitness" width="48" height="48" asp-append-version="true" />
-            </a>
-            <button class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarSupportedContent"
-                    aria-controls="navbarSupportedContent"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
+            @if (isStaff || isRegularUser)
+            {
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index"><img src="~/images/logo.png" alt="Power fitness" width="60" height="60" asp-append-version="true" /></a>
+            }
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav m-auto mb-2 mb-lg-0 mt-3 mt-lg-0 align-items-center">
-
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Home") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                           aria-current="@(Active("Home") == "active" ? "page" : null)"
-                           asp-action="Index" asp-controller="Home">Home</a>
-                    </li>
-                    @if (User.IsInRole("SuperAdmin"))
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 mt-3 mt-lg-0 align-items-stretch align-items-lg-center">
+                    @if (isStaff || isRegularUser)
                     {
-                        <li class="nav-item">
-                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Members") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                               aria-current="@(Active("Members") == "active" ? "page" : null)"
-                               asp-action="Index" asp-controller="Members">Members</a>
-                        </li>
+                        <li class="nav-item"><a data-i18n="nav.home" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Home") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Home" asp-action="Index">Home</a></li>
                     }
-                    else { }
-
-
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Trainer") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                           aria-current="@(Active("Trainer") == "active" ? "page" : null)"
-                           asp-action="Index" asp-controller="Trainers">Trainers</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Sessions") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                           aria-current="@(Active("Sessions") == "active" ? "page" : null)"
-                           asp-action="Index" asp-controller="Sessions">Sessions</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Plans") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                           aria-current="@(Active("Plans") == "active" ? "page" : null)"
-                           asp-action="Index" asp-controller="Plans">Plans</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Memberships") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                           aria-current="@(Active("Memberships") == "active" ? "page" : null)"
-                           asp-action="Index" asp-controller="Memberships">Memberships</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 rounded-pill @(Active("Booking") == "active" ? "bg-primary text-white" : "text-black-alternative")"
-                           aria-current="@(Active("Booking") == "active" ? "page" : null)"
-                           asp-action="Index" asp-controller="Booking">Sessions Schedule</a>
-                    </li>
+                    @if (isStaff)
+                    {
+                        <li class="nav-item"><a data-i18n="nav.dashboard" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Dashboard") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                        <li class="nav-item"><a data-i18n="nav.members" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Members") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Members" asp-action="Index">Members</a></li>
+                    }
+                    @if (isStaff || isRegularUser)
+                    {
+                        <li class="nav-item"><a data-i18n="nav.trainers" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Trainers") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Trainers" asp-action="Index">Trainers</a></li>
+                    }
+                    @if (isStaff)
+                    {
+                        <li class="nav-item"><a data-i18n="nav.sessions" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Sessions") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Sessions" asp-action="Index">Sessions</a></li>
+                    }
+                    @if (isStaff || isRegularUser)
+                    {
+                        <li class="nav-item"><a data-i18n="nav.plans" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Plans") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Plans" asp-action="Index">Plans</a></li>
+                    }
+                    @if (isStaff)
+                    {
+                        <li class="nav-item"><a data-i18n="nav.memberships" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Memberships") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Memberships" asp-action="Index">Memberships</a></li>
+                        <li class="nav-item"><a data-i18n="nav.schedule" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Booking") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Booking" asp-action="Index">Session Schedule</a></li>
+                    }
+                    @if (isSuperAdmin)
+                    {
+                        <li class="nav-item"><a data-i18n="nav.adminAccounts" class="nav-link px-3 py-2 mx-lg-1 fw-bold rounded-pill @(Active("Administration") == "active" ? "bg-primary text-white" : "text-black-alternative")" asp-controller="Administration" asp-action="Index">Admin Accounts</a></li>
+                    }
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <li class="nav-item">
-                            <form asp-action="Logout" asp-controller="Account" method="post">
-                                <button type="submit" class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
-                                    Logout
-                                </button>
-                            </form>
-                        </li>
+                        <li class="nav-item"><form asp-action="Logout" asp-controller="Account" method="post"><button data-i18n="nav.logout" type="submit" class="btn btn-link nav-link px-3 py-2 mx-lg-1 fw-bold">Logout</button></form></li>
                     }
                     else
                     {
-                        <li class="nav-item">
-                            <form asp-action="Login" asp-controller="Account" method="post">
-                                <button type="submit" class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
-                                    Login
-                                </button>
-                            </form>
-                        </li>
+                        <li class="nav-item"><a class="nav-link px-3 py-2 mx-lg-1 fw-bold" asp-action="Login" asp-controller="Account">Login</a></li>
                     }
-
+                    <li class="nav-item dropdown settings-dropdown">
+                        <button class="nav-link settings-trigger px-3 py-2 mx-lg-1 fw-bold rounded-circle dropdown-toggle" id="settingsMenu" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Settings" title="Settings"><i class="bi bi-gear-wide-connected" aria-hidden="true"></i></button>
+                        <div class="dropdown-menu dropdown-menu-end settings-menu p-3" aria-labelledby="settingsMenu">
+                            <div class="settings-section">
+                                <span class="settings-label" data-i18n="settings.language">Language</span>
+                                <div class="btn-group w-100 mt-2" role="group" aria-label="Language">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-language="en">English</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-language="ar">العربية</button>
+                                </div>
+                            </div>
+                            <div class="settings-section mt-3">
+                                <span class="settings-label" data-i18n="settings.appearance">Appearance</span>
+                                <div class="btn-group w-100 mt-2" role="group" aria-label="Appearance">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-theme-choice="light"><i class="bi bi-sun me-1"></i><span data-i18n="settings.light">Light</span></button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-theme-choice="dark"><i class="bi bi-moon-stars me-1"></i><span data-i18n="settings.dark">Dark</span></button>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
                 </ul>
-</div>
-</div>
-</nav>
-
+            </div>
+        </div>
+    </nav>
 </header>
+
 

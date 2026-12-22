@@ -16,6 +16,7 @@ namespace ProjectGym.DataAccess.Repositories
         private IRepository<Category>? _categories;
         private ISessionRepository? _sessions;
         private IMemberShipRepository? _memberShips;
+        private IRepository<Booking>? _bookings;
 
         public IMemberRepository Members => _members ??= new MemberRepository(_dbContext);
         public ITrainerRepo Trainers => _trainers ??= new TrainerRepo(_dbContext);
@@ -24,6 +25,7 @@ namespace ProjectGym.DataAccess.Repositories
         public IRepository<Category> Categories => _categories ??= new Repository<Category>(_dbContext);
         public ISessionRepository Sessions => _sessions ??= new SessionRepository(_dbContext);
         public IMemberShipRepository MemberShips => _memberShips ??= new MemberShipRepository(_dbContext);
+        public IRepository<Booking> Bookings => _bookings ??= new Repository<Booking>(_dbContext);
 
         public async Task<int> CommitAsync(CancellationToken cancellationToken = default)
         => await _dbContext.SaveChangesAsync(cancellationToken);

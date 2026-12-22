@@ -1,4 +1,4 @@
-﻿@model IReadOnlyList<IndexMemberShipViewModel>
+@model IEnumerable<IndexMemberShipViewModel>
 
 @{
     ViewData["Title"] = "Active Memberships";
@@ -19,19 +19,19 @@
         </div>
     </header>
 
-    @if (TempData["SuccessMessage"] != null)
+    @if (TempData["Success"] != null)
     {
         <div id="Alert" class="alert alert-success alert-dismissible fade show">
             <i class="bi bi-check-circle-fill me-2"></i>
-            @TempData["SuccessMessage"]
+            @TempData["Success"]
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
-    else if (TempData["ErrorMessage"] != null)
+    else if (TempData["Error"] != null)
     {
         <div id="Alert" class="alert alert-danger alert-dismissible fade show">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            @TempData["ErrorMessage"]
+            @TempData["Error"]
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
@@ -39,7 +39,7 @@
 
     <div class="card">
         <div class="card-body">
-            @if (Model.Any())
+            @if (Model?.Any() == true)
             {
                 <table class="table table-striped table-hover">
                     <thead>
@@ -62,7 +62,8 @@
                                 <td>
                                     <div class="d-flex gap-1">
                                         <form method="post" asp-action="Cancel" class="m-0">
-                                            <input type="hidden" name="id" value="@item.MemberId" />
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
                                             <button type="submit" class="btn btn-sm btn-danger">
                                                 <i class="fas fa-times"></i> Cancel
                                             </button>
@@ -86,3 +87,4 @@
         </div>
     </div>
 </div>
+

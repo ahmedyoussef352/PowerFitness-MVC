@@ -1,0 +1,18 @@
+@model ProjectGym.Presentation.Models.Administration.CreateAdminViewModel
+@{
+    ViewData["Title"] = "Create Admin Account";
+}
+<div class="container py-4"><div class="row justify-content-center"><div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm"><div class="card-header"><h1 class="h4 mb-0">Create Admin Account</h1></div><div class="card-body">
+        <form asp-action="CreateAdmin" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" readonly /><div class="form-text">Email assigned to Admin accounts.</div></div>
+            <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
+            <button type="submit" class="btn btn-primary">Create Admin</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div></div>
+</div></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

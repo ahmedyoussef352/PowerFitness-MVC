@@ -140,6 +140,8 @@ namespace ProjectGym.BusinessLogic.Servies.TrainerServ
 
             var email = model.Email.Trim().ToLowerInvariant();
             var phone = model.Phone;
+            var emailChanged = !string.Equals(trainer.Email, email, StringComparison.OrdinalIgnoreCase);
+            var phoneChanged = !string.Equals(trainer.Phone, phone, StringComparison.Ordinal);
 
             if (await unitOfWork.Trainers.IsEmailTakenAsync(email, excludeId: id))
             {
@@ -161,7 +163,7 @@ namespace ProjectGym.BusinessLogic.Servies.TrainerServ
 
             await unitOfWork.CommitAsync(cancellationToken);
 
-            logger.LogInformation("Trainer with ID {TrainerId} was updated successfully", id);
+            logger.LogInformation("Trainer with ID {TrainerId} was updated successfully. EmailChanged={EmailChanged}, PhoneChanged={PhoneChanged}", id, emailChanged, phoneChanged);
 
             return Result.Success();
         }

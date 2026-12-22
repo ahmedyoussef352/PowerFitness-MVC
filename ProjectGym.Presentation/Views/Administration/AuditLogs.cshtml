@@ -1,0 +1,76 @@
+@model ProjectGym.Presentation.Models.Administration.AuditLogsViewModel
+@{
+    ViewData["Title"] = "Audit Logs";
+}
+<div class="container dashboard-page py-4 py-lg-5">
+    <partial name="_TempDataAlerts" />
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="dashboard-eyebrow">SYSTEM ACTIVITY</span>
+            <h1 class="display-6 fw-bold mb-1">Audit Logs</h1>
+            <p class="text-muted mb-0">Review important changes, account activity, and failed operations.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Admin Accounts</a>
+    </div>
+
+    <section class="card dashboard-panel border-0 mb-3">
+        <div class="card-body p-3 p-lg-4">
+            <form method="get" asp-action="AuditLogs" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label for="search" class="form-label">Search activity</label>
+                    <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="For example: member, email, delete..." />
+                </div>
+                <div class="col-8 col-md-3">
+                    <label for="level" class="form-label">Log level</label>
+                    <select id="level" name="level" class="form-select">
+                        <option value="">All levels</option>
+                        <option value="INF" selected="@(Model.Level == "INF")">Information</option>
+                        <option value="WRN" selected="@(Model.Level == "WRN")">Warning</option>
+                        <option value="ERR" selected="@(Model.Level == "ERR")">Error</option>
+                        <option value="FTL" selected="@(Model.Level == "FTL")">Critical</option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Search</button>
+                    <a asp-action="AuditLogs" class="btn btn-outline-secondary" title="Clear search"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+        <span class="text-muted small">Results: <strong>@Model.TotalCount</strong></span>
+        <span class="text-muted small">Showing up to the latest 300 events</span>
+    </div>
+
+    @if (Model.Entries.Count == 0)
+    {
+        <div class="card dashboard-panel border-0"><div class="card-body dashboard-empty m-3"><i class="bi bi-journal-check"></i><span>No activity matches your search.</span></div></div>
+    }
+    else
+    {
+        <div class="audit-log-list">
+            @foreach (var entry in Model.Entries)
+            {
+                var badgeClass = entry.Level switch { "ERR" or "FTL" => "text-bg-danger", "WRN" => "text-bg-warning", "DBG" => "text-bg-secondary", _ => "text-bg-primary" };
+                var iconClass = entry.Level switch { "ERR" or "FTL" => "bi-x-octagon", "WRN" => "bi-exclamation-triangle", _ => "bi-check2-circle" };
+                <article class="card audit-log-card border-0 mb-2">
+                    <div class="card-body p-3 p-lg-4">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge rounded-pill @badgeClass"><i class="bi @iconClass me-1"></i>@entry.LevelLabel</span>
+                                <span class="badge rounded-pill text-bg-light">@entry.Category</span>
+                            </div>
+                            <time class="audit-log-time" datetime="@entry.Timestamp.ToString("O")"><i class="bi bi-clock me-1"></i>@entry.Timestamp.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</time>
+                        </div>
+                        <h2 class="h6 fw-bold mb-1">@entry.Summary</h2>
+                        <details class="audit-log-details mt-2">
+                            <summary>View technical details</summary>
+                            <p class="mb-0 mt-2">@entry.Details</p>
+                        </details>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

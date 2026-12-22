@@ -11,6 +11,7 @@ public interface IUnitOfWork : IAsyncDisposable
     IRepository<Category> Categories { get; }
     ISessionRepository Sessions { get; }
     IMemberShipRepository MemberShips { get; }
+    IRepository<Booking> Bookings { get; }
     Task<int> CommitAsync(CancellationToken cancellationToken);
 
     Task BeginTransactionAsync(CancellationToken cancellationToken);

@@ -9,12 +9,12 @@
             <div class="col-md-6 col-lg-7 col-12">
                 <div class="info mt-4">
                     <header class="text-black-alternative">
-                        <h2 class="fw-bolder display-2 mb-4">
+                        <h2 class="home-hero-title fw-bolder mb-4">
                             Your body can
                             <span class="text-primary-color">stand almost</span> anything
                         </h2>
 
-                        <p class="mb-6">
+                        <p class="mb-6" data-i18n="home.description">
                             It's your mind that needs convincing. Push past your limits,
                             stay <br />
                             committed, and watch as your body transform into powerhouse of
@@ -68,20 +68,20 @@
                     </div>
 
                     <div class="buttons my-4">
-                        <button class="get-started bg-primary-color text-white btn rounded-5 fw-medium px-3 py-2 me-5 border-2 border-primary-color">
+                        <a asp-controller="Plans" asp-action="Index" class="get-started bg-primary-color text-white btn rounded-5 fw-medium px-3 py-2 me-3 border-2 border-primary-color">
                             Get Started
-                        </button>
+                        </a>
 
-                        <button class="explore-more border-primary-color btn rounded-5 fw-medium px-3 py-2 border-2 text-primary-color fw-medium">
+                        <a asp-controller="Trainers" asp-action="Index" class="explore-more border-primary-color btn rounded-5 fw-medium px-3 py-2 border-2 text-primary-color fw-medium">
                             Explore More
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-1 offset-md-2 col-12 order-first order-md-last">
                 <div class="character d-md-block d-flex justify-content-center">
-                    <img src="~/images/Theo Vance.jpg" alt="Theo Vance" />
+                    <img src="~/images/Theo Vance.png" alt="Theo Vance" />
                 </div>
             </div>
         </div>
@@ -109,18 +109,18 @@
                                 </div>
 
                                 <div class="image position-absolute d-none d-lg-block">
-                                    <img src="~/images/about p2.jpg" alt="person" />
+                                    <img src="~/images/about p2.png" alt="person" />
                                 </div>
 
                                 <div class="image position-absolute d-none d-lg-block">
-                                    <img src="~/images/about p3.jpg" alt="person" />
+                                    <img src="~/images/about p3.png" alt="person" />
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-12 col-lg-6">
                             <div class="title d-flex justify-content-start align-items-start gap-2">
-                                <img class="" src="~/images/dumbbell.jpg" alt="dumbbell icon" />
+                                <img class="" src="~/images/dumbbell.png" alt="dumbbell icon" />
                                 <h2 class="text-primary-color fs-5">About Us</h2>
                             </div>
 
@@ -142,7 +142,7 @@
                                     <div class="feature">
                                         <div class="inner">
                                             <div class="title d-flex gap-2">
-                                                <img src="~/images/feature icon.jpg" alt="icon" />
+                                                <img src="~/images/feature icon.png" alt="icon" />
                                                 <h3 class="fw-bold">Personal Trainer</h3>
                                             </div>
                                             <div class="info">
@@ -155,7 +155,7 @@
                                     <div class="feature">
                                         <div class="inner">
                                             <div class="title d-flex gap-2">
-                                                <img src="~/images/feature icon.jpg" alt="icon" />
+                                                <img src="~/images/feature icon.png" alt="icon" />
                                                 <h3 class="fw-bold">Personal Trainer</h3>
                                             </div>
                                             <div class="info">
@@ -168,7 +168,7 @@
                                     <div class="feature">
                                         <div class="inner">
                                             <div class="title d-flex gap-2">
-                                                <img src="~/images/feature icon.jpg" alt="icon" />
+                                                <img src="~/images/feature icon.png" alt="icon" />
                                                 <h3 class="fw-bold">Personal Trainer</h3>
                                             </div>
                                             <div class="info">
@@ -181,7 +181,7 @@
                                     <div class="feature">
                                         <div class="inner">
                                             <div class="title d-flex gap-2">
-                                                <img src="~/images/feature icon.jpg" alt="icon" />
+                                                <img src="~/images/feature icon.png" alt="icon" />
                                                 <h3 class="fw-bold">Personal Trainer</h3>
                                             </div>
                                             <div class="info">
@@ -191,9 +191,9 @@
                                         </div>
                                     </div>
                                 </div>
-                                <button class="btn bg-primary-color rounded-pill text-white fw-medium px-4 py-2 mt-3">
+                                <a asp-controller="Plans" asp-action="Index" class="btn bg-primary-color rounded-pill text-white fw-medium px-4 py-2 mt-3">
                                     Get Started
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -201,61 +201,63 @@
             </section>
 
             <!-- ^ workout section -->
-            <section class="workout">
+            <section class="workout" id="workouts">
                 <div class="container">
-                    <div class="title">
-                        <h2>WORKOUTS</h2>
-                        <p class="text-white fw-bolder fs-2 mb-4">
-                            Transform Your Body with Our Dynamic Upcoming Workouts
-                        </p>
-                    </div>
+                    <header class="workout-heading">
+                        <span data-i18n="workouts.eyebrow">TRAIN WITH PURPOSE</span>
+                        <h2 data-i18n="workouts.title">Workouts</h2>
+                        <p data-i18n="workouts.subtitle">Find your next challenge and keep your momentum going.</p>
+                    </header>
 
-                    <div class="row row-cols-md-3 row-cols-12 gy-4 gx-2 gx-md-4">
-                        <div>
-                            <div class="card">
-                                <img src="~/images/workout 1.jpg" class="card-img-top" alt="..." />
-
-                                <footer class="card-footer bg-white">
-                                    <h5 class="card-title text-black-alternative text-uppercase fw-bolder">
-                                        group workout
-                                    </h5>
-                                    <a href="#" class="">Explore</a>
-                                </footer>
+                    <div id="workoutCarousel" class="carousel slide workout-carousel" data-bs-ride="carousel" data-bs-interval="2500" data-bs-pause="false" data-bs-touch="true">
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <article class="workout-feature-card">
+                                    <div class="workout-image"><img src="~/images/workout 1.png" alt="Trainer leading a group workout" /></div>
+                                    <div class="workout-copy"><span data-i18n="workouts.strengthTag">01 / STRENGTH</span><h3 data-i18n="workouts.strengthTitle">Build your strength</h3><p data-i18n="workouts.strengthText">Train with purpose, improve your form, and get stronger with every session.</p><a asp-controller="Trainers" asp-action="Index" class="btn btn-primary"><span data-i18n="workouts.explore">Explore trainers</span><i class="bi bi-arrow-up-right ms-2"></i></a></div>
+                                </article>
+                            </div>
+                            <div class="carousel-item">
+                                <article class="workout-feature-card">
+                                    <div class="workout-image"><img src="~/images/workout 2.png" alt="Trainer demonstrating a workout" /></div>
+                                    <div class="workout-copy"><span data-i18n="workouts.coachingTag">02 / COACHING</span><h3 data-i18n="workouts.coachingTitle">Move with confidence</h3><p data-i18n="workouts.coachingText">Get guidance from experienced trainers and make every movement count.</p><a asp-controller="Trainers" asp-action="Index" class="btn btn-primary"><span data-i18n="workouts.explore">Explore trainers</span><i class="bi bi-arrow-up-right ms-2"></i></a></div>
+                                </article>
+                            </div>
+                            <div class="carousel-item">
+                                <article class="workout-feature-card">
+                                    <div class="workout-image"><img src="~/images/workout 3.png" alt="Strength training with dumbbells" /></div>
+                                    <div class="workout-copy"><span data-i18n="workouts.conditioningTag">03 / CONDITIONING</span><h3 data-i18n="workouts.conditioningTitle">Push your limits</h3><p data-i18n="workouts.conditioningText">Build endurance and keep progressing with workouts designed to challenge you.</p><a asp-controller="Trainers" asp-action="Index" class="btn btn-primary"><span data-i18n="workouts.explore">Explore trainers</span><i class="bi bi-arrow-up-right ms-2"></i></a></div>
+                                </article>
+                            </div>
+                            <div class="carousel-item">
+                                <article class="workout-feature-card">
+                                    <div class="workout-image"><img src="~/images/about p1.jpg" alt="Trainer welcoming members to a workout" /></div>
+                                    <div class="workout-copy"><span data-i18n="workouts.teamTag">04 / COMMUNITY</span><h3 data-i18n="workouts.teamTitle">Train as a team</h3><p data-i18n="workouts.teamText">Share the energy, stay motivated, and make progress together.</p><a asp-controller="Trainers" asp-action="Index" class="btn btn-primary"><span data-i18n="workouts.explore">Explore trainers</span><i class="bi bi-arrow-up-right ms-2"></i></a></div>
+                                </article>
+                            </div>
+                            <div class="carousel-item">
+                                <article class="workout-feature-card">
+                                    <div class="workout-image"><img src="~/images/about p2.png" alt="Trainer demonstrating a movement" /></div>
+                                    <div class="workout-copy"><span data-i18n="workouts.guidanceTag">05 / GUIDANCE</span><h3 data-i18n="workouts.guidanceTitle">Learn every movement</h3><p data-i18n="workouts.guidanceText">Build good habits with clear guidance from our coaching team.</p><a asp-controller="Trainers" asp-action="Index" class="btn btn-primary"><span data-i18n="workouts.explore">Explore trainers</span><i class="bi bi-arrow-up-right ms-2"></i></a></div>
+                                </article>
+                            </div>
+                            <div class="carousel-item">
+                                <article class="workout-feature-card">
+                                    <div class="workout-image"><img src="~/images/about p3.png" alt="Trainer showing a fitness exercise" /></div>
+                                    <div class="workout-copy"><span data-i18n="workouts.progressTag">06 / PROGRESS</span><h3 data-i18n="workouts.progressTitle">Keep moving forward</h3><p data-i18n="workouts.progressText">Find a routine you enjoy and make each workout count.</p><a asp-controller="Trainers" asp-action="Index" class="btn btn-primary"><span data-i18n="workouts.explore">Explore trainers</span><i class="bi bi-arrow-up-right ms-2"></i></a></div>
+                                </article>
                             </div>
                         </div>
-
-                        <div>
-                            <div class="card">
-                                <img src="~/images/workout 2.jpg" class="card-img-top" alt="..." />
-
-                                <footer class="card-footer bg-white">
-                                    <h5 class="card-title text-black-alternative text-uppercase fw-bolder">
-                                        group workout
-                                    </h5>
-                                    <a href="#" class="">Explore</a>
-                                </footer>
+                        <div class="workout-carousel-footer">
+                            <div class="carousel-indicators workout-indicators">
+                                <button type="button" data-bs-target="#workoutCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Workout 1"></button>
+                                <button type="button" data-bs-target="#workoutCarousel" data-bs-slide-to="1" aria-label="Workout 2"></button>
+                                <button type="button" data-bs-target="#workoutCarousel" data-bs-slide-to="2" aria-label="Workout 3"></button>
+                                <button type="button" data-bs-target="#workoutCarousel" data-bs-slide-to="3" aria-label="Workout 4"></button>
+                                <button type="button" data-bs-target="#workoutCarousel" data-bs-slide-to="4" aria-label="Workout 5"></button>
+                                <button type="button" data-bs-target="#workoutCarousel" data-bs-slide-to="5" aria-label="Workout 6"></button>
                             </div>
                         </div>
-
-                        <div>
-                            <div class="card">
-                                <img src="~/images/workout 3.jpg" class="card-img-top" alt="..." />
-
-                                <footer class="card-footer bg-white">
-                                    <h5 class="card-title text-black-alternative text-uppercase fw-bolder">
-                                        group workout
-                                    </h5>
-                                    <a href="#" class="">Explore</a>
-                                </footer>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="indicators">
-                        <div class="indicator"></div>
-                        <div class="indicator active"></div>
-                        <div class="indicator"></div>
-                        <div class="indicator"></div>
                     </div>
                 </div>
             </section>
@@ -267,7 +269,7 @@
                         <div class="info">
                             <div>
                                 <div class="title d-flex justify-content-start align-items-start gap-2">
-                                    <img class="" src="~/images/dumbbell.jpg" alt="dumbbell icon" />
+                                    <img class="" src="~/images/dumbbell.png" alt="dumbbell icon" />
                                     <h2 class="text-primary-color fs-5">Why Us</h2>
                                 </div>
 
@@ -333,7 +335,7 @@
 
                         <div class="characters d-none d-lg-block">
                             <div class="images">
-                                <img class="" src="~/images/why us images.svg" alt="characters" />
+                                <img class="" src="~/images/why us images.svg" data-theme-src-light="@Url.Content("~/images/why us images.svg")" data-theme-src-dark="@Url.Content("~/images/why us images.dark.svg")" alt="characters" />
                             </div>
                         </div>
                     </div>
@@ -357,7 +359,7 @@
                         <div class="logo">
                             <div class="inner">
                                 <div class="image">
-                                    <img src="~/images/logo.jpg" alt="our logo" />
+                                    <img src="~/images/logo.png" alt="our logo" />
                                 </div>
                                 <p class="fs-18 mt-2">
                                     Push harder, go further. Your <br />
@@ -372,14 +374,14 @@
                             <ul>
                                 <li class="d-flex align-items-center gap-2">
                                     <div class="icon">
-                                        <img src="~/images/phone icon.jpg" alt="phone icon" />
+                                        <img src="~/images/phone icon.png" alt="phone icon" />
                                     </div>
                                     <p>+91 123 456 789</p>
                                 </li>
 
                                 <li class="d-flex align-items-center gap-2">
                                     <div class="icon">
-                                        <img src="~/images/message icon.jpg" alt="message icon" />
+                                        <img src="~/images/message icon.png" alt="message icon" />
                                     </div>
                                     <p>info@gmail.com</p>
                                 </li>

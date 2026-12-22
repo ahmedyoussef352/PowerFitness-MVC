@@ -25,4 +25,8 @@
     <ProjectReference Include="..\ProjectGym.DataAccess\ProjectGym.DataAccess.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Views\SessionSchedule\" />
+  </ItemGroup>
+
 </Project>

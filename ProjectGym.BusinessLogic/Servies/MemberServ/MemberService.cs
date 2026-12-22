@@ -25,29 +25,29 @@ public class MemberService(IUnitOfWork unitOfWork,
         var name = model.Name.Trim();
         var phone = model.Phone.Trim();
 
-        logger.LogInformation("Attempting to create Member with email {Email}", email);
+        logger.LogInformation("Attempting to create Member");
 
         if (await unitOfWork.Members.IsEmailTakenAsync(email: email, cancellationToken: cancellationToken))
         {
-            logger.LogWarning("Create Member failed: email {Email} is already taken", email);
+            logger.LogWarning("Create Member failed: email is already taken");
             return Result.Failure("A Member with this email already exists.", nameof(model.Email));
         }
 
         if (await unitOfWork.Members.IsPhoneTakenAsync(phone: phone, cancellationToken: cancellationToken))
         {
-            logger.LogWarning("Create Member failed: phone {Phone} is already taken", phone);
+            logger.LogWarning("Create Member failed: phone number is already taken");
             return Result.Failure("A Member with this phone number already exists.", nameof(model.Phone));
         }
 
         if (model.Gender is null)
         {
-            logger.LogWarning("Create Member failed: invalid gender selection for {Email}", email);
+            logger.LogWarning("Create Member failed: invalid gender selection");
             return Result.Failure("Invalid gender selection.", nameof(model.Gender));
         }
 
         if (model.HealthRecord.BloodType is null)
         {
-            logger.LogWarning("Create Member failed: invalid blood type selection for {Email}", email);
+            logger.LogWarning("Create Member failed: invalid blood type selection");
             return Result.Failure("Invalid blood type selection.");
         }
 
@@ -58,12 +58,16 @@ public class MemberService(IUnitOfWork unitOfWork,
                 AttachmentCategories.Members, cancellationToken);
 
             if (saveResult.IsFailure)
+            {
+                logger.LogWarning("Member creation failed while saving the profile image: {Error}", saveResult.Error);
                 return Result.Failure(saveResult.Error ?? "Cannot save the image");
+            }
             member.ImageUrl = saveResult.Value;
         }
 
         await unitOfWork.Members.AddAsync(member, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
+        logger.LogInformation("Member with ID {MemberId} was created successfully", member.Id);
 
         return Result.Success();
 
@@ -139,22 +143,23 @@ public class MemberService(IUnitOfWork unitOfWork,
         }
         if (member.Name != model.Name)
         {
-            logger.LogWarning("Update failed for Member ID {MemberId}: attempt to change name from {OldName} to {NewName}",
-                id, member.Name, model.Name);
+            logger.LogWarning("Update failed for Member ID {MemberId}: changing the member name is not allowed", id);
             return Result.Failure("Name cannot be changed", nameof(model.Name));
 
         }
 
         var email = model.Email.Trim().ToLowerInvariant();
-        var phone = model.Phone;
+        var phone = model.Phone.Trim();
+        var emailChanged = !string.Equals(member.Email, email, StringComparison.OrdinalIgnoreCase);
+        var phoneChanged = !string.Equals(member.Phone, phone, StringComparison.Ordinal);
         if (await unitOfWork.Members.IsEmailTakenAsync(email, excludeId: id))
         {
-            logger.LogWarning("Update failed for Member ID {MemberId}: email {Email} is already taken", id, email);
+            logger.LogWarning("Update failed for Member ID {MemberId}: email is already taken", id);
             return Result.Failure("A Member with this email already exists.", nameof(model.Email));
         }
         if (await unitOfWork.Members.IsPhoneTakenAsync(phone, excludeId: id))
         {
-            logger.LogWarning("Update failed for Member ID {MemberId}: phone {Phone} is already taken", id, phone);
+            logger.LogWarning("Update failed for Member ID {MemberId}: phone number is already taken", id);
             return Result.Failure("A Member with this phone number already exists.", nameof(model.Phone));
         }
         member.Email = email;
@@ -168,6 +173,8 @@ public class MemberService(IUnitOfWork unitOfWork,
         };
 
         await unitOfWork.CommitAsync(cancellationToken);
+        logger.LogInformation("Member with ID {MemberId} was updated. EmailChanged={EmailChanged}, PhoneChanged={PhoneChanged}, AddressChanged=true",
+            id, emailChanged, phoneChanged);
         return Result.Success();
     }
 

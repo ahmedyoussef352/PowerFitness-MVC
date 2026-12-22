@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using ProjectGym.BusinessLogic.Servies.Plan;
 using ProjectGym.BusinessLogic.ViewModel.Plans;
 
 namespace ProjectGym.Presentation.Controllers;
 
+[Authorize(Roles = "Admin,SuperAdmin,User")]
 public class PlansController(IPlanService plans) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -38,6 +40,7 @@ public class PlansController(IPlanService plans) : Controller
     }
 
     // Get Edit Plan
+    [Authorize(Roles = "SuperAdmin")]
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
@@ -52,6 +55,7 @@ public class PlansController(IPlanService plans) : Controller
     }
 
     // Post Edit Plan
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit([FromRoute] int id, EditPlanViewModel model, CancellationToken cancellationToken)
@@ -75,6 +79,7 @@ public class PlansController(IPlanService plans) : Controller
     }
 
     // Plan Change Status 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
@@ -93,3 +98,4 @@ public class PlansController(IPlanService plans) : Controller
         return RedirectToAction(nameof(Index));
     }
 }
+

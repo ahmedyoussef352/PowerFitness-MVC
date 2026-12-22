@@ -1,4 +1,4 @@
-﻿using Gymy.BusinessLogic.Common;
+using Gymy.BusinessLogic.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectGym.BusinessLogic.Attachment;
@@ -7,8 +7,8 @@ using ProjectGym.BusinessLogic.ViewModel.Members;
 
 namespace ProjectGym.Presentation.Controllers
 {
-    [Authorize(Roles = "SuperAdmin")]
-    public class MembersController(IMemberService members, IMemberImportService memberImportService, IAttachmentService attachmentService) : Controller
+    [Authorize(Roles = "Admin,SuperAdmin")]
+    public class MembersController(IMemberService members, IMemberImportService memberImportService, IAttachmentService attachmentService, ILogger<MembersController> logger) : Controller
     {
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
@@ -37,6 +37,7 @@ namespace ProjectGym.Presentation.Controllers
         {
             if (!ModelState.IsValid)
             {
+                LogValidationFailure("Create");
                 return View(model);
             }
 
@@ -67,6 +68,7 @@ namespace ProjectGym.Presentation.Controllers
         {
             if (model.File is null || model.File.Length == 0)
             {
+                logger.LogWarning("Member import validation failed: no Excel file was uploaded");
                 ModelState.AddModelError(string.Empty, "Choose an Excel file first.");
                 return View(new ImportMembersViewModel());
             }
@@ -74,6 +76,7 @@ namespace ProjectGym.Presentation.Controllers
             var extension = Path.GetExtension(model.File.FileName).ToLowerInvariant();
             if (extension is not (".xlsx" or ".xlsm"))
             {
+                logger.LogWarning("Member import validation failed: unsupported file extension {Extension}", extension);
                 ModelState.AddModelError(string.Empty, "Only .xlsx files are allowed.");
                 return View(new ImportMembersViewModel());
             }
@@ -143,6 +146,7 @@ namespace ProjectGym.Presentation.Controllers
         {
             if (!ModelState.IsValid)
             {
+                LogValidationFailure("Edit", id);
                 return View(model);
             }
 
@@ -216,6 +220,16 @@ namespace ProjectGym.Presentation.Controllers
 
             return File(result.Value, contentType);
         }
+
+        private void LogValidationFailure(string action, int? memberId = null)
+        {
+            var errors = ModelState.Where(entry => entry.Value?.Errors.Count > 0)
+                .Select(entry => $"{entry.Key}: {string.Join("; ", entry.Value!.Errors.Select(error => error.ErrorMessage))}")
+                .ToArray();
+            logger.LogWarning("Member {Action} validation failed for ID {MemberId}. Fields: {ValidationErrors}", action, memberId, string.Join(" | ", errors));
+        }
     }
 
 }
+
+

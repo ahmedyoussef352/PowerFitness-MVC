@@ -1,5 +1,6 @@
-﻿using Gymy.BusinessLogic.Common;
+using Gymy.BusinessLogic.Common;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using ProjectGym.BusinessLogic.Servies;
 using ProjectGym.BusinessLogic.ViewModel.Session;
@@ -7,6 +8,7 @@ using ProjectGym.Presentation.Controllers.ExtentionMethod;
 
 namespace ProjectGym.Presentation.Controllers
 {
+[Authorize(Roles = "Admin,SuperAdmin")]
     public class SessionsController(ISessionService sessions) : Controller
     {
         // Trainers View
@@ -181,3 +183,5 @@ namespace ProjectGym.Presentation.Controllers
         }
     }
 }
+
+

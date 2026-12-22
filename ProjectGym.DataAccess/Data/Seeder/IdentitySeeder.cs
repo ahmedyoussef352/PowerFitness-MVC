@@ -14,6 +14,7 @@ namespace ProjectGym.DataAccess.Data.Seeder
             // Seed roles
             await EnsureRoleExist(roleManager, IdentityRoleNames.SuperAdmin, "Super Admin");
             await EnsureRoleExist(roleManager, IdentityRoleNames.Admin, "Admin");
+            await EnsureRoleExist(roleManager, IdentityRoleNames.User, "User");
 
             // Get super admin credentials from configuration
             var superAdminEmail = config["IdentitySeed:SuperAdminEmail"] ?? throw new InvalidOperationException();
