@@ -1,6 +1,7 @@
 using Gymy.BusinessLogic.Common;
 using Microsoft.Extensions.Logging;
 using ProjectGym.BusinessLogic.Comman;
+using ProjectGym.BusinessLogic.Realtime;
 using ProjectGym.BusinessLogic.ViewModel.Booking;
 using ProjectGym.BusinessLogic.ViewModel.MemberShip;
 using ProjectGym.DataAccess.Entities;
@@ -18,7 +19,7 @@ public interface IBookingService
     Task<Result> MarkAttendedAsync(int sessionId, int memberId, CancellationToken cancellationToken = default);
 }
 
-public sealed class BookingService(IUnitOfWork unitOfWork, IDateTimeProvider clock, ILogger<BookingService> logger) : IBookingService
+public sealed class BookingService(IUnitOfWork unitOfWork, IDateTimeProvider clock, ILogger<BookingService> logger, IGymRealtimeNotifier realtimeNotifier) : IBookingService
 {
     public async Task<Result<IReadOnlyList<SessionScheduleViewModel>>> GetScheduleAsync(CancellationToken cancellationToken = default)
     {
@@ -68,6 +69,8 @@ public sealed class BookingService(IUnitOfWork unitOfWork, IDateTimeProvider clo
         { logger.LogWarning("Booking creation failed: member {MemberId} already booked session {SessionId}", model.MemberId, model.SessionId); return Result.Failure("Member is already booked for this session."); }
         await unitOfWork.Bookings.AddAsync(new Booking { SessionId = session.Id, MemberId = model.MemberId, Date = DateOnly.FromDateTime(session.StartTime) }, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
+        await realtimeNotifier.ScheduleChangedAsync(cancellationToken);
+        await realtimeNotifier.DashboardChangedAsync(cancellationToken);
         logger.LogInformation("Member {MemberId} booked session {SessionId}", model.MemberId, model.SessionId);
         return Result.Success();
     }
@@ -80,6 +83,8 @@ public sealed class BookingService(IUnitOfWork unitOfWork, IDateTimeProvider clo
         if (session is null || session.StartTime <= clock.UtcNow.ToLocalTime()) { logger.LogWarning("Booking cancellation failed: session {SessionId} has started or was not found", sessionId); return Result.Failure("A booking cannot be cancelled after the session starts."); }
         await unitOfWork.Bookings.SoftDeleteAsync(booking, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
+        await realtimeNotifier.ScheduleChangedAsync(cancellationToken);
+        await realtimeNotifier.DashboardChangedAsync(cancellationToken);
         logger.LogInformation("Booking cancelled for member {MemberId}, session {SessionId}", memberId, sessionId);
         return Result.Success();
     }
@@ -92,6 +97,8 @@ public sealed class BookingService(IUnitOfWork unitOfWork, IDateTimeProvider clo
         var now = clock.UtcNow.ToLocalTime();
         if (session is null || session.StartTime > now || session.EndTime < now) { logger.LogWarning("Attendance update failed: session {SessionId} is not ongoing", sessionId); return Result.Failure("Attendance can only be marked while the session is ongoing."); }
         if (!booking.IsAttended) { booking.IsAttended = true; unitOfWork.Bookings.Update(booking); await unitOfWork.CommitAsync(cancellationToken); }
+        await realtimeNotifier.ScheduleChangedAsync(cancellationToken);
+        await realtimeNotifier.DashboardChangedAsync(cancellationToken);
         logger.LogInformation("Member {MemberId} marked attended for session {SessionId}", memberId, sessionId);
         return Result.Success();
     }

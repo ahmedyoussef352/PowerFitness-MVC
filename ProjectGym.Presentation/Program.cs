@@ -8,6 +8,9 @@ using ProjectGym.DataAccess;
 using ProjectGym.DataAccess.Data.Contexts;
 using ProjectGym.DataAccess.Data.Seeder;
 using ProjectGym.DataAccess.Entities.Identity;
+using ProjectGym.BusinessLogic.Realtime;
+using ProjectGym.Presentation.Hubs;
+using ProjectGym.Presentation.Realtime;
 
 SerilogExtensions.AddBootstrapSerilog();
 
@@ -36,6 +39,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddGymDataAccess(connectionString);
 
 builder.Services.AddGymBusinessLogic();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IGymRealtimeNotifier, GymRealtimeNotifier>();
 
 builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(config =>
 {
@@ -81,8 +86,7 @@ app.UseSerilogMiddleware();
 
 app.MapStaticAssets();
 
-// Map SignalR hubs
-//app.MapHub<ChatHub>("/chatHub");
+app.MapHub<GymHub>("/hubs/gym");
 
 app.MapControllerRoute(
     name: "default",

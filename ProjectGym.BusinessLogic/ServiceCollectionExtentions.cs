@@ -27,8 +27,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBookingService, BookingService>();
         services.AddScoped<IMemberImportService, MemberImportService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
-        services.AddSignalR();
-
         services.AddAutoMapper(conf => { },
             typeof(MemberProfile).Assembly);
         return services;

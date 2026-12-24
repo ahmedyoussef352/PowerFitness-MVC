@@ -1,6 +1,7 @@
 ﻿using Gymy.BusinessLogic.Common;
 using Microsoft.Extensions.Logging;
 using ProjectGym.BusinessLogic.Comman;
+using ProjectGym.BusinessLogic.Realtime;
 using ProjectGym.BusinessLogic.Mapping;
 using ProjectGym.BusinessLogic.ViewModel.Session;
 using ProjectGym.DataAccess.QueryService;
@@ -12,7 +13,8 @@ namespace ProjectGym.BusinessLogic.Servies
     ISessionQueryService sessionQueries,
     IUnitOfWork unitOfWork,
     IDateTimeProvider clock,
-    ILogger<SessionService> logger) : ISessionService
+    ILogger<SessionService> logger,
+    IGymRealtimeNotifier realtimeNotifier) : ISessionService
     {
         public async Task<Result<IReadOnlyList<SessionIndexViewModel>>> GetAllAsync(
             CancellationToken cancellationToken = default)
@@ -178,6 +180,8 @@ namespace ProjectGym.BusinessLogic.Servies
 
             await unitOfWork.Sessions.AddAsync(session, cancellationToken);
             await unitOfWork.CommitAsync(cancellationToken);
+            await realtimeNotifier.ScheduleChangedAsync(cancellationToken);
+            await realtimeNotifier.DashboardChangedAsync(cancellationToken);
 
             logger.LogInformation(
                 "Session with ID {SessionId} was created successfully",
@@ -329,6 +333,8 @@ namespace ProjectGym.BusinessLogic.Servies
             session.ApplyUpdate(model, model.Description.Trim());
 
             await unitOfWork.CommitAsync(cancellationToken);
+            await realtimeNotifier.ScheduleChangedAsync(cancellationToken);
+            await realtimeNotifier.DashboardChangedAsync(cancellationToken);
 
             logger.LogInformation(
                 "Session with ID {SessionId} was updated successfully", id);
@@ -402,6 +408,8 @@ namespace ProjectGym.BusinessLogic.Servies
 
             await unitOfWork.Sessions.SoftDeleteAsync(session, cancellationToken);
             await unitOfWork.CommitAsync(cancellationToken);
+            await realtimeNotifier.ScheduleChangedAsync(cancellationToken);
+            await realtimeNotifier.DashboardChangedAsync(cancellationToken);
 
             logger.LogInformation(
                 "Session with ID {SessionId} was deleted successfully", id);

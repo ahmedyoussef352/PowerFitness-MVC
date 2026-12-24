@@ -1089,12 +1089,12 @@ footer .footer-content .location p {
 .dashboard-stat a {
     color: var(--primary-color, #130078);
     font-size: .86rem;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
 }
 
 .dashboard-stat a:hover {
-    text-decoration: underline;
+    text-decoration: none;
 }
 
 .dashboard-panel .card-body {
@@ -1443,6 +1443,21 @@ html[data-theme="dark"] .btn-outline-primary:hover,
 html[data-theme="dark"] .btn-outline-primary.active {
     color: #fff !important;
     background-color: var(--primary-color) !important;
+}
+
+/* Keep button labels and icons crisp and consistent throughout the app. */
+.btn {
+    font-weight: 700 !important;
+    text-decoration: none !important;
+}
+
+.btn .bi {
+    -webkit-text-stroke: .35px currentColor;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    text-decoration: none !important;
 }
 
 html[data-theme="dark"] .settings-menu .btn.active,

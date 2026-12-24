@@ -1,13 +1,14 @@
 using Gymy.BusinessLogic.Common;
 using Microsoft.Extensions.Logging;
 using ProjectGym.BusinessLogic.Comman;
+using ProjectGym.BusinessLogic.Realtime;
 using ProjectGym.BusinessLogic.ViewModel.MemberShip;
 using ProjectGym.DataAccess.Entities;
 using ProjectGym.DataAccess.Repositories;
 
 namespace ProjectGym.BusinessLogic.Servies.MemberShipServ;
 
-public class MemberShipService(IUnitOfWork unitOfWork, IDateTimeProvider clock, ILogger<MemberShipService> logger) : IMemberShipService
+public class MemberShipService(IUnitOfWork unitOfWork, IDateTimeProvider clock, ILogger<MemberShipService> logger, IGymRealtimeNotifier realtimeNotifier) : IMemberShipService
 {
     public async Task<Result<IReadOnlyList<IndexMemberShipViewModel>>> GetAllAsync(CancellationToken cancellationToken = default)
     {
@@ -53,6 +54,7 @@ public class MemberShipService(IUnitOfWork unitOfWork, IDateTimeProvider clock, 
 
         await unitOfWork.MemberShips.AddAsync(new MemberShip { MemberId = member.Id, PlanId = plan.Id, StartDate = today, EndDate = today.AddDays(plan.DurationDays) }, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
+        await realtimeNotifier.DashboardChangedAsync(cancellationToken);
         logger.LogInformation("Membership created for member {MemberId} with plan {PlanId}", member.Id, plan.Id);
         return Result.Success();
     }
@@ -63,6 +65,7 @@ public class MemberShipService(IUnitOfWork unitOfWork, IDateTimeProvider clock, 
         if (membership is null) { logger.LogWarning("Membership cancellation failed: membership {MembershipId} was not found", id); return Result.Failure("Membership not found."); }
         await unitOfWork.MemberShips.SoftDeleteAsync(membership, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
+        await realtimeNotifier.DashboardChangedAsync(cancellationToken);
         logger.LogInformation("Membership {MembershipId} was cancelled", id);
         return Result.Success();
     }
